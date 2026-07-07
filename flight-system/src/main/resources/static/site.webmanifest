@@ -1,0 +1,16 @@
+{
+  "name": "FlyNova.com",
+  "short_name": "FlyNova",
+  "description": "Premium Flight Booking System",
+  "start_url": "/search",
+  "display": "standalone",
+  "background_color": "#1B2B5E",
+  "theme_color": "#1B2B5E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

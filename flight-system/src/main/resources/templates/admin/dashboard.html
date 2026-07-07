@@ -1,0 +1,178 @@
+<th:block th:replace="layout/base :: layout(~{::section}, 'Admin Dashboard - FlyNova.com')" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<section class="py-5" style="background: linear-gradient(135deg, #0D1B3E 0%, #1B2B5E 50%, #2D4A9E 100%); min-height: 100vh;">
+    <div class="container">
+        <!-- Header -->
+        <div class="d-flex align-items-center justify-content-between mb-5">
+            <div>
+                <h1 class="h2 fw-bold text-white mb-1"><i class="bi bi-speedometer2 me-2"></i>Admin Dashboard</h1>
+                <p class="text-white-50 mb-0">Welcome back, Admin. Here's your system overview.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/users}" class="btn btn-outline-light btn-sm rounded-pill"><i class="bi bi-people me-1"></i>Manage Users</a>
+                <a th:href="@{/admin/flights}" class="btn btn-sky-gold btn-sm rounded-pill"><i class="bi bi-airplane me-1"></i>Manage Flights</a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.12);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#4facfe,#00f2fe);display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-people-fill fs-4 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-white-50 mb-0 small fw-bold text-uppercase" style="letter-spacing:0.08em;">Total Users</p>
+                                <h2 class="text-white fw-bold mb-0" th:text="${stats.totalUsers}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.12);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#43e97b,#38f9d7);display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-airplane-engines-fill fs-4 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-white-50 mb-0 small fw-bold text-uppercase" style="letter-spacing:0.08em;">Total Flights</p>
+                                <h2 class="text-white fw-bold mb-0" th:text="${stats.totalFlights}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.12);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#fa709a,#fee140);display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-journal-text fs-4 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-white-50 mb-0 small fw-bold text-uppercase" style="letter-spacing:0.08em;">Total Bookings</p>
+                                <h2 class="text-white fw-bold mb-0" th:text="${stats.totalBookings}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.12);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#a18cd1,#fbc2eb);display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-check-circle-fill fs-4 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-white-50 mb-0 small fw-bold text-uppercase" style="letter-spacing:0.08em;">Confirmed</p>
+                                <h2 class="text-white fw-bold mb-0" th:text="${stats.confirmedBookings}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.12);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#ff9a9e,#fecfef);display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-x-circle-fill fs-4 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-white-50 mb-0 small fw-bold text-uppercase" style="letter-spacing:0.08em;">Cancelled</p>
+                                <h2 class="text-white fw-bold mb-0" th:text="${stats.cancelledBookings}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.12);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#f093fb,#f5576c);display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-currency-dollar fs-4 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-white-50 mb-0 small fw-bold text-uppercase" style="letter-spacing:0.08em;">Total Revenue</p>
+                                <h2 class="text-white fw-bold mb-0" th:text="'$' + ${#numbers.formatDecimal(stats.totalRevenue, 1, 2)}">$0.00</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.12);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-person-check-fill fs-4 text-white"></i>
+                            </div>
+                            <div>
+                                <p class="text-white-50 mb-0 small fw-bold text-uppercase" style="letter-spacing:0.08em;">Check-ins</p>
+                                <h2 class="text-white fw-bold mb-0" th:text="${stats.totalCheckins}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.08); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.12);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,#ffecd2,#fcb69f);display:flex;align-items:center;justify-content:center;">
+                                <i class="bi bi-person-badge-fill fs-4" style="color:#1B2B5E;"></i>
+                            </div>
+                            <div>
+                                <p class="text-white-50 mb-0 small fw-bold text-uppercase" style="letter-spacing:0.08em;">Passengers</p>
+                                <h2 class="text-white fw-bold mb-0" th:text="${stats.totalPassengers}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row g-4">
+            <div class="col-md-4">
+                <a th:href="@{/admin/users}" class="text-decoration-none">
+                    <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+                        <div class="card-body p-4 text-center">
+                            <i class="bi bi-people display-4 mb-3" style="color:#4facfe;"></i>
+                            <h5 class="text-white fw-bold">Manage Users</h5>
+                            <p class="text-white-50 small mb-0">View, edit roles, and manage all registered users.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/admin/bookings}" class="text-decoration-none">
+                    <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+                        <div class="card-body p-4 text-center">
+                            <i class="bi bi-journal-text display-4 mb-3" style="color:#fa709a;"></i>
+                            <h5 class="text-white fw-bold">Manage Bookings</h5>
+                            <p class="text-white-50 small mb-0">View all bookings, cancel, restore, or delete them.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/admin/flights}" class="text-decoration-none">
+                    <div class="card border-0 shadow-lg h-100" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='none'">
+                        <div class="card-body p-4 text-center">
+                            <i class="bi bi-airplane display-4 mb-3" style="color:#43e97b;"></i>
+                            <h5 class="text-white fw-bold">Manage Flights</h5>
+                            <p class="text-white-50 small mb-0">View all flights and manage flight schedules.</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+</th:block>

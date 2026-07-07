@@ -1,0 +1,87 @@
+﻿<th:block th:replace="layout/base :: layout(~{::section}, 'FlyNova.com | Choose Your Seat')" xmlns:th="http://www.thymeleaf.org">
+<section class="container py-5">
+    <h1 class="h2 fw-bold mb-4">Choose Your Seat</h1>
+
+    <div class="airplane-nose mb-4">
+        <svg viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M30,70 C80,5 220,5 270,70" fill="none" stroke="#1B2B5E" stroke-width="6" stroke-linecap="round" />
+            <circle cx="150" cy="26" r="6" fill="#E8A020" />
+        </svg>
+    </div>
+
+    <form th:action="@{/booking/confirm}" method="get" id="seatConfirmForm">
+        <input type="hidden" name="flightId" th:value="${flight.id}">
+        <input type="hidden" name="seatId" id="selectedSeatId">
+
+        <div class="seat-board p-3 p-lg-4">
+            <div class="seat-head mb-3">
+                <div class="row align-items-center g-1">
+                    <div class="col-3 col-md-2 text-muted small fw-semibold">Class</div>
+                    <div class="col-9 col-md-10">
+                        <div class="row g-1 text-center fw-semibold text-muted small">
+                            <div class="col" th:each="column : ${seatColumns}" th:classappend="${column == 'D'} ? 'aisle-start' : ''" th:text="${column}">A</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="seat-grid-wrapper">
+                <div class="row align-items-center g-1 mb-1" th:each="row : ${#numbers.sequence(1, 30)}" th:with="cabin=${row <= 5 ? 'Business' : (row <= 10 ? 'Premium Economy' : 'Economy')}">
+                    <div class="col-3 col-md-2 seat-class-label">
+                        <span class="badge text-bg-light border me-2" th:text="${row}">1</span>
+                        <span class="small text-muted" th:text="${cabin}">Economy</span>
+                    </div>
+                    <div class="col-9 col-md-10">
+                        <div class="row g-1">
+                            <div class="col" th:each="column : ${seatColumns}" th:with="seat=${seatMap[row + '-' + column]}" th:classappend="${column == 'D'} ? 'aisle-start' : ''">
+                                <button type="button"
+                                        th:if="${seat != null and seat.available}"
+                                        class="seat-box seat-available"
+                                        th:attr="data-seat-id=${seat.id},data-seat-label=${seat.seatNumber}">
+                                    <span th:text="${seat.seatNumber}">1A</span>
+                                </button>
+
+                                <span th:if="${seat != null and !seat.available}" class="seat-box seat-taken" title="Taken">✕</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="seat-selection-footer mt-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span class="seat-legend"><span class="legend-dot available"></span>Available</span>
+                <span class="seat-legend"><span class="legend-dot selected"></span>Selected</span>
+                <span class="seat-legend"><span class="legend-dot taken"></span>Taken</span>
+                <span class="fw-semibold">Selected Seat: <span id="selectedSeatLabel" class="text-primary">None</span></span>
+            </div>
+            <button type="submit" id="confirmSeatBtn" class="btn btn-sky-gold btn-lg px-4 fw-bold" disabled>Confirm Selection</button>
+        </div>
+    </form>
+</section>
+
+<script>
+(function () {
+    const selectableSeats = Array.from(document.querySelectorAll('.seat-box.seat-available'));
+    const seatIdInput = document.getElementById('selectedSeatId');
+    const seatLabel = document.getElementById('selectedSeatLabel');
+    const confirmButton = document.getElementById('confirmSeatBtn');
+
+    if (!selectableSeats.length || !seatIdInput || !seatLabel || !confirmButton) {
+        return;
+    }
+
+    selectableSeats.forEach((seat) => {
+        seat.addEventListener('click', () => {
+            selectableSeats.forEach((item) => item.classList.remove('seat-selected'));
+            seat.classList.add('seat-selected');
+
+            seatIdInput.value = seat.dataset.seatId || '';
+            seatLabel.textContent = seat.dataset.seatLabel || 'None';
+            confirmButton.disabled = !seatIdInput.value;
+        });
+    });
+})();
+</script>
+</th:block>

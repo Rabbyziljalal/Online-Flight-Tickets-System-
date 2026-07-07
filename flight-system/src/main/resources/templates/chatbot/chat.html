@@ -1,0 +1,313 @@
+<th:block th:replace="~{layout/base :: layout(~{::section}, 'FlyNova.com | AI Assistant')}" xmlns:th="http://www.thymeleaf.org">
+<section class="chatbot-page">
+    <div class="container py-4">
+        <!-- Header -->
+        <div class="chatbot-hero text-center mb-4">
+            <div class="chatbot-hero-icon">
+                <i class="bi bi-robot"></i>
+            </div>
+            <h1 class="fw-bold mb-2">FlyNova AI Assistant</h1>
+            <p class="text-muted mb-0">Your intelligent travel companion — powered by DeepSeek AI</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <!-- Main Chat Card -->
+                <div class="chatbot-card">
+                    <!-- Chat Messages Area -->
+                    <div class="chatbot-messages" id="chatbotMessages">
+                        <!-- Welcome message -->
+                        <div class="chatbot-msg bot-msg">
+                            <div class="chatbot-avatar">
+                                <i class="bi bi-robot"></i>
+                            </div>
+                            <div class="chatbot-bubble">
+                                <div class="chatbot-bubble-content">
+                                    <strong>Welcome to FlyNova AI! ✈️</strong>
+                                    <p class="mb-2">I'm your intelligent flight assistant. I can help you with:</p>
+                                    <ul class="chatbot-feature-list mb-2">
+                                        <li><i class="bi bi-search me-1"></i> Searching for flights</li>
+                                        <li><i class="bi bi-ticket-perforated me-1"></i> Booking flights & managing reservations</li>
+                                        <li><i class="bi bi-person-check me-1"></i> Online check-in guidance</li>
+                                        <li><i class="bi bi-seat-front me-1"></i> Seat selection help</li>
+                                        <li><i class="bi bi-file-earmark-pdf me-1"></i> Downloading your ticket</li>
+                                        <li><i class="bi bi-calendar-event me-1"></i> Flight schedules & information</li>
+                                    </ul>
+                                    <small class="text-muted">Type a question below or try one of the suggested topics.</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Suggested Actions -->
+                    <div class="chatbot-suggestions" id="chatbotSuggestions">
+                        <button class="chatbot-suggestion-btn" data-message="How do I search for flights?">
+                            <i class="bi bi-search"></i> Search flights
+                        </button>
+                        <button class="chatbot-suggestion-btn" data-message="How do I book a flight?">
+                            <i class="bi bi-ticket-perforated"></i> Book a flight
+                        </button>
+                        <button class="chatbot-suggestion-btn" data-message="How do I check in online?">
+                            <i class="bi bi-person-check"></i> Online check-in
+                        </button>
+                        <button class="chatbot-suggestion-btn" data-message="How do I select a seat?">
+                            <i class="bi bi-grid-3x3-gap"></i> Seat selection
+                        </button>
+                        <button class="chatbot-suggestion-btn" data-message="Show me my bookings" th:if="${#authentication.isAuthenticated()}">
+                            <i class="bi bi-journal-text"></i> My bookings
+                        </button>
+                        <button class="chatbot-suggestion-btn" data-message="What is a Direct Flight?">
+                            <i class="bi bi-info-circle"></i> Direct vs Connecting
+                        </button>
+                        <button class="chatbot-suggestion-btn" data-message="How do I cancel a booking?">
+                            <i class="bi bi-x-circle"></i> Cancel booking
+                        </button>
+                        <button class="chatbot-suggestion-btn" data-message="How do I download my ticket?">
+                            <i class="bi bi-download"></i> Download ticket
+                        </button>
+                    </div>
+
+                    <!-- Quick Actions Bar -->
+                    <div class="chatbot-quick-bar">
+                        <button class="chatbot-quick-btn" id="chatbotMyBookings" th:if="${#authentication.isAuthenticated()}" title="My Bookings">
+                            <i class="bi bi-journal-text"></i>
+                        </button>
+                        <button class="chatbot-quick-btn" id="chatbotClearChat" title="Clear chat">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="chatbot-input-area">
+                        <form id="chatbotForm" class="chatbot-form">
+                            <div class="chatbot-input-wrapper">
+                                <input type="text" id="chatbotInput" class="chatbot-input"
+                                       placeholder="Ask FlyNova AI anything..."
+                                       autocomplete="off" maxlength="1000">
+                                <button type="submit" class="chatbot-send-btn" id="chatbotSendBtn">
+                                    <i class="bi bi-send-fill"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Info Cards -->
+                <div class="row g-3 mt-3">
+                    <div class="col-md-4">
+                        <div class="chatbot-info-card">
+                            <i class="bi bi-shield-check text-success"></i>
+                            <h6>Secure</h6>
+                            <small>Your data is protected</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="chatbot-info-card">
+                            <i class="bi bi-lightning-charge text-warning"></i>
+                            <h6>Fast</h6>
+                            <small>Instant AI responses</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="chatbot-info-card">
+                            <i class="bi bi-headset text-primary"></i>
+                            <h6>24/7 Help</h6>
+                            <small>Always available</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(function() {
+    const messagesEl = document.getElementById('chatbotMessages');
+    const form = document.getElementById('chatbotForm');
+    const input = document.getElementById('chatbotInput');
+    const sendBtn = document.getElementById('chatbotSendBtn');
+    const suggestionsEl = document.getElementById('chatbotSuggestions');
+    const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+
+    let isProcessing = false;
+
+    // Suggestion buttons
+    document.querySelectorAll('.chatbot-suggestion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const msg = btn.getAttribute('data-message');
+            if (msg && !isProcessing) {
+                input.value = msg;
+                sendMessage();
+            }
+        });
+    });
+
+    // My Bookings quick action
+    const myBookingsBtn = document.getElementById('chatbotMyBookings');
+    if (myBookingsBtn) {
+        myBookingsBtn.addEventListener('click', () => {
+            if (!isProcessing) {
+                input.value = 'Show me my bookings';
+                sendMessage();
+            }
+        });
+    }
+
+    // Clear chat
+    const clearBtn = document.getElementById('chatbotClearChat');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', async () => {
+            if (isProcessing) return;
+            try {
+                await fetch('/api/chat/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(csrfToken && csrfHeader ? { [csrfHeader]: csrfToken } : {})
+                    }
+                });
+                messagesEl.innerHTML = '';
+                addBotMessage('Chat history cleared. How can I help you?');
+                showDefaultSuggestions();
+            } catch (e) {
+                console.error('Clear failed', e);
+            }
+        });
+    }
+
+    // Form submit
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!isProcessing) sendMessage();
+    });
+
+    input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !isProcessing) sendMessage();
+    });
+
+    async function sendMessage() {
+        const message = input.value.trim();
+        if (!message || isProcessing) return;
+
+        isProcessing = true;
+        input.value = '';
+        sendBtn.disabled = true;
+
+        addUserMessage(message);
+        hideSuggestions();
+        showTyping();
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    ...(csrfToken && csrfHeader ? { [csrfHeader]: csrfToken } : {})
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            hideTyping();
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                let errorMsg = 'Sorry, something went wrong.';
+                try {
+                    const parsed = JSON.parse(errorText);
+                    errorMsg = parsed.reply || parsed.message || errorMsg;
+                } catch (e) {
+                    errorMsg = errorText || errorMsg;
+                }
+                addBotMessage(errorMsg, true);
+            } else {
+                const data = await response.json();
+                addBotMessage(data.reply || 'No response received.');
+            }
+        } catch (error) {
+            hideTyping();
+            addBotMessage('FlyNova AI is temporarily unavailable. Please try again later.', true);
+            console.error('Chat error:', error);
+        }
+
+        isProcessing = false;
+        sendBtn.disabled = false;
+        input.focus();
+    }
+
+    function addUserMessage(text) {
+        const row = document.createElement('div');
+        row.className = 'chatbot-msg user-msg';
+        row.innerHTML = '<div class="chatbot-bubble"><div class="chatbot-bubble-content">' + escapeHtml(text) + '</div></div>';
+        messagesEl.appendChild(row);
+        scrollToBottom();
+    }
+
+    function addBotMessage(text, isError) {
+        const row = document.createElement('div');
+        row.className = 'chatbot-msg bot-msg' + (isError ? ' error-msg' : '');
+        const avatar = '<div class="chatbot-avatar"><i class="bi bi-robot"></i></div>';
+        const bubble = '<div class="chatbot-bubble"><div class="chatbot-bubble-content">' + formatMarkdown(text) + '</div></div>';
+        row.innerHTML = avatar + bubble;
+        messagesEl.appendChild(row);
+        scrollToBottom();
+    }
+
+    function showTyping() {
+        const typing = document.createElement('div');
+        typing.id = 'chatbotTyping';
+        typing.className = 'chatbot-msg bot-msg';
+        typing.innerHTML = '<div class="chatbot-avatar"><i class="bi bi-robot"></i></div>' +
+            '<div class="chatbot-bubble"><div class="chatbot-bubble-content chatbot-typing">' +
+            '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>' +
+            '</div></div>';
+        messagesEl.appendChild(typing);
+        scrollToBottom();
+    }
+
+    function hideTyping() {
+        const typing = document.getElementById('chatbotTyping');
+        if (typing) typing.remove();
+    }
+
+    function showDefaultSuggestions() {
+        suggestionsEl.style.display = 'flex';
+    }
+
+    function hideSuggestions() {
+        suggestionsEl.style.display = 'none';
+    }
+
+    function scrollToBottom() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function formatMarkdown(text) {
+        if (!text) return '';
+        let html = escapeHtml(text);
+        // Bold
+        html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        // Inline code
+        html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+        // Line breaks
+        html = html.replace(/\n/g, '<br>');
+        // Lists
+        html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+        html = html.replace(/(<li>.*<\/li>)/gs, '<ul class="chatbot-list">$1</ul>');
+        // Nested ul cleanup
+        html = html.replace(/<\/ul>\s*<ul class="chatbot-list">/g, '');
+        return html;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    input.focus();
+})();
+</script>
+</th:block>

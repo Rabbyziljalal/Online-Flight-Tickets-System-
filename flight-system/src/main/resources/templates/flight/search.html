@@ -1,0 +1,1041 @@
+<th:block th:replace="~{layout/base :: layout(~{::section}, 'FlyNova.com | Search Flights')}" xmlns:th="http://www.thymeleaf.org">
+
+<!-- ═══════ Hero Banner Section (video only) ═══════ -->
+<section class="search-hero-banner">
+    <!-- Hero Background Video -->
+    <div class="hero-video-wrapper">
+        <video
+            class="hero-video-bg"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="https://images.unsplash.com/photo-1436491865332-7a61a109db05?w=1920&q=80"
+            id="heroBgVideo">
+            <source src="https://v.ftcdn.net/08/19/39/77/240_F_819397764_TuBfozkeow13WiK0rdxrYIGPRm6lzkuo_ST.mp4" type="video/mp4">
+        </video>
+        <div class="hero-video-fallback" aria-hidden="true"></div>
+        <div class="hero-video-overlay"></div>
+    </div>
+
+    <div class="search-orbit search-orbit-1"></div>
+    <div class="search-orbit search-orbit-2"></div>
+    <div class="search-flyer" aria-hidden="true">
+        <i class="bi bi-airplane"></i>
+    </div>
+
+    <div class="container position-relative py-3 py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-9 text-center text-white">
+                <span class="premium-eyebrow mb-3 d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-stars"></i>
+                    FlyNova.com premium booking
+                </span>
+                <h1 class="display-5 fw-bold mb-3">Search flights with confidence</h1>
+                <p class="lead mb-0 text-white-50 mx-auto search-intro">
+                    Compare fares, route options, and cabin choices in a sleek travel experience built for modern flyers.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /* Hero video fallback handling */
+    (function() {
+        var video = document.getElementById('heroBgVideo');
+        if (!video) return;
+        video.addEventListener('error', function() {
+            video.style.display = 'none';
+            var fallback = document.querySelector('.hero-video-fallback');
+            if (fallback) fallback.style.opacity = '1';
+        }, true);
+        if (video.canPlayType && video.canPlayType('video/mp4')) {
+            video.play().catch(function() {
+                /* Autoplay blocked – show fallback */
+                var fallback = document.querySelector('.hero-video-fallback');
+                if (fallback) fallback.style.opacity = '1';
+            });
+        } else {
+            video.style.display = 'none';
+            var fallback = document.querySelector('.hero-video-fallback');
+            if (fallback) fallback.style.opacity = '1';
+        }
+    })();
+    </script>
+</section>
+
+<!-- ═══════ Search Form Section ═══════ -->
+<section class="search-form-section">
+    <div class="container position-relative">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xxl-11">
+                <div class="search-card-premium search-card-glass">
+                    <div class="search-card-header">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="search-card-badge">
+                                <i class="bi bi-airplane-engines"></i>
+                            </div>
+                            <div>
+                                <p class="search-subtitle mb-1">Flight search studio</p>
+                                <h2 class="h4 fw-bold mb-0 text-white">Plan your next journey</h2>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                            <button type="button" class="trip-chip is-active" data-trip-chip="oneway">One way</button>
+                            <button type="button" class="trip-chip" data-trip-chip="return">Return</button>
+                        </div>
+                    </div>
+
+                    <div class="search-card-toolbar">
+                        <div class="recent-search-wrap">
+                            <div class="section-label">Recent searches</div>
+                            <div class="recent-search-list" id="recentSearchList"></div>
+                        </div>
+
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light dropdown-toggle premium-dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                Popular destinations
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end premium-dropdown-menu">
+                                <li><button class="dropdown-item destination-option" type="button" data-from="New York" data-to="London">New York → London</button></li>
+                                <li><button class="dropdown-item destination-option" type="button" data-from="Dubai" data-to="Paris">Dubai → Paris</button></li>
+                                <li><button class="dropdown-item destination-option" type="button" data-from="Singapore" data-to="Tokyo">Singapore → Tokyo</button></li>
+                                <li><button class="dropdown-item destination-option" type="button" data-from="Los Angeles" data-to="Sydney">Los Angeles → Sydney</button></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <form th:action="@{/search}" method="post" class="premium-search-form" id="premiumSearchForm" autocomplete="off">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <input type="hidden" name="tripType" id="tripType" value="oneway">
+                        <input type="hidden" name="adults" id="adultsInput" value="1">
+                        <input type="hidden" name="children" id="childrenInput" value="0">
+                        <input type="hidden" name="infants" id="infantsInput" value="0">
+                        <input type="hidden" name="departureAirportCode" id="departureAirportCode">
+                        <input type="hidden" name="arrivalAirportCode" id="arrivalAirportCode">
+                        <input type="hidden" name="departureAirportData" id="departureAirportData">
+                        <input type="hidden" name="arrivalAirportData" id="arrivalAirportData">
+
+                        <div class="route-grid">
+                            <div class="booking-field booking-field-from">
+                                <label for="departureCity" class="booking-label">From</label>
+                                <div class="booking-input-shell">
+                                    <i class="bi bi-geo-alt-fill booking-input-icon"></i>
+                                    <input
+                                        class="booking-input"
+                                        id="departureCity"
+                                        name="departureCity"
+                                        type="text"
+                                        placeholder="Search city, airport, or country"
+                                        required>
+                                </div>
+                                <div class="autocomplete-panel" id="departureSuggestions" hidden></div>
+                            </div>
+
+                            <button class="swap-route-btn" type="button" id="swapRouteBtn" aria-label="Swap From and To">
+                                <i class="bi bi-arrow-left-right"></i>
+                            </button>
+
+                            <div class="booking-field booking-field-to">
+                                <label for="arrivalCity" class="booking-label">To</label>
+                                <div class="booking-input-shell">
+                                    <i class="bi bi-send-fill booking-input-icon"></i>
+                                    <input
+                                        class="booking-input"
+                                        id="arrivalCity"
+                                        name="arrivalCity"
+                                        type="text"
+                                        placeholder="Choose destination airport or city"
+                                        required>
+                                </div>
+                                <div class="autocomplete-panel" id="arrivalSuggestions" hidden></div>
+                            </div>
+                        </div>
+
+                        <div class="booking-grid mt-4">
+                            <div class="booking-field booking-field-date">
+                                <label for="departureDate" class="booking-label">Date</label>
+                                <div class="booking-input-shell">
+                                    <i class="bi bi-calendar3 booking-input-icon"></i>
+                                    <input
+                                        class="booking-input booking-input-date"
+                                        id="departureDate"
+                                        name="departureDate"
+                                        type="date"
+                                        placeholder="Select travel date"
+                                        required>
+                                </div>
+                            </div>
+
+                            <div class="booking-field booking-field-return" id="returnDateWrap">
+                                <label for="returnDate" class="booking-label">Return</label>
+                                <div class="booking-input-shell">
+                                    <i class="bi bi-calendar2-week booking-input-icon"></i>
+                                    <input
+                                        class="booking-input booking-input-date"
+                                        id="returnDate"
+                                        name="returnDate"
+                                        type="date"
+                                        placeholder="Select return date">
+                                </div>
+                            </div>
+
+                            <div class="booking-field traveler-field booking-field-passengers">
+                                <label class="booking-label">Passengers</label>
+                                <button class="traveler-trigger" type="button" id="travelerTrigger">
+                                    <span id="travelerSummary">Select travelers</span>
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                                <div class="traveler-panel" id="travelerPanel" hidden>
+                                    <div class="traveler-row">
+                                        <div>
+                                            <strong>Adults</strong>
+                                            <p>Age 12+</p>
+                                        </div>
+                                        <div class="counter-control">
+                                            <button type="button" class="counter-btn" data-target="adults" data-step="-1">-</button>
+                                            <span class="counter-value" id="adultsValue">1</span>
+                                            <button type="button" class="counter-btn" data-target="adults" data-step="1">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="traveler-row">
+                                        <div>
+                                            <strong>Children</strong>
+                                            <p>Age 2-11</p>
+                                        </div>
+                                        <div class="counter-control">
+                                            <button type="button" class="counter-btn" data-target="children" data-step="-1">-</button>
+                                            <span class="counter-value" id="childrenValue">0</span>
+                                            <button type="button" class="counter-btn" data-target="children" data-step="1">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="traveler-row mb-0">
+                                        <div>
+                                            <strong>Infants</strong>
+                                            <p>Under 2</p>
+                                        </div>
+                                        <div class="counter-control">
+                                            <button type="button" class="counter-btn" data-target="infants" data-step="-1">-</button>
+                                            <span class="counter-value" id="infantsValue">0</span>
+                                            <button type="button" class="counter-btn" data-target="infants" data-step="1">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="booking-field booking-field-class">
+                                <label for="travelClass" class="booking-label">Class</label>
+                                <div class="booking-input-shell booking-select-shell">
+                                    <i class="bi bi-award booking-input-icon"></i>
+                                    <select class="booking-select" name="travelClass" id="travelClass">
+                                        <option value="" selected>Choose cabin class</option>
+                                        <option value="Economy">Economy</option>
+                                        <option value="Premium Economy">Premium Economy</option>
+                                        <option value="Business">Business</option>
+                                        <option value="First">First</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="booking-field booking-field-sort">
+                                <label for="sort" class="booking-label">Sort by</label>
+                                <div class="booking-input-shell booking-select-shell">
+                                    <i class="bi bi-funnel booking-input-icon"></i>
+                                    <select class="booking-select" name="sort" id="sort">
+                                        <option value="cheapest">Cheapest</option>
+                                        <option value="fastest">Fastest</option>
+                                        <option value="best_value">Best value</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="booking-actions">
+                                <div class="search-actions-stack">
+                                    <button class="search-submit-btn" type="submit" id="searchFlightsBtn">
+                                        <span class="search-submit-label">
+                                            <i class="bi bi-search me-2"></i>
+                                            Search Flights
+                                        </span>
+                                        <span class="search-submit-loading d-none" id="searchFlightsLoading">
+                                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                            Finding best flights...
+                                        </span>
+                                    </button>
+                                    <p class="search-note mb-0">Premium search powered by FlyNova.com</p>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="live-search-board mt-4">
+                        <button type="button" id="connectionFlightBtn" class="btn btn-sky-navy w-100 mb-3">Connection Flight</button>
+                        <div class="live-search-summary mb-3" id="liveResultsSummary">Search for a route to load live AviationStack results.</div>
+                        <div class="live-flight-results" id="resultsContainer"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/airports.js}"></script>
+    <script th:src="@{/js/flightService.js}"></script>
+    <script th:inline="javascript">
+    /*<![CDATA[*/
+    window.flynovaCities = /*[[${cities}]]*/ [];
+    /*]]>*/
+    </script>
+    <script>
+    (() => {
+        const cityDirectory = Array.isArray(window.flynovaCities) ? window.flynovaCities : [];
+        const searchForm = document.getElementById('premiumSearchForm');
+        const departureInput = document.getElementById('departureCity');
+        const arrivalInput = document.getElementById('arrivalCity');
+        const departureSuggestions = document.getElementById('departureSuggestions');
+        const arrivalSuggestions = document.getElementById('arrivalSuggestions');
+        const swapRouteBtn = document.getElementById('swapRouteBtn');
+        const departureDate = document.getElementById('departureDate');
+        const returnDate = document.getElementById('returnDate');
+        const returnDateWrap = document.getElementById('returnDateWrap');
+        const travelerTrigger = document.getElementById('travelerTrigger');
+        const travelerPanel = document.getElementById('travelerPanel');
+        const travelerSummary = document.getElementById('travelerSummary');
+        const adultsValue = document.getElementById('adultsValue');
+        const childrenValue = document.getElementById('childrenValue');
+        const infantsValue = document.getElementById('infantsValue');
+        const adultsInput = document.getElementById('adultsInput');
+        const childrenInput = document.getElementById('childrenInput');
+        const infantsInput = document.getElementById('infantsInput');
+        const tripTypeInput = document.getElementById('tripType');
+        const tripChips = document.querySelectorAll('[data-trip-chip]');
+        const searchBtn = document.getElementById('searchFlightsBtn');
+        const searchBtnLabel = document.querySelector('.search-submit-label');
+        const searchBtnLoading = document.getElementById('searchFlightsLoading');
+        const recentSearchList = document.getElementById('recentSearchList');
+        const liveResultsSummary = document.getElementById('liveResultsSummary');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const connectionFlightBtn = document.getElementById('connectionFlightBtn');
+        const destinationButtons = document.querySelectorAll('.destination-option');
+        const travelClassSelect = document.getElementById('travelClass');
+
+        const recentStorageKey = 'flynovaRecentSearches';
+        let lastFlightResults = [];
+        let isShowingSample = false;
+        const suggestionCache = new Map();
+        const suggestionTimers = new Map();
+
+        console.log('[FlyNova] Airport autocomplete initializing...');
+        console.log('[FlyNova] AIRPORTS loaded:', typeof AIRPORTS !== 'undefined' ? AIRPORTS.length : 'MISSING');
+        console.log('[FlyNova] City directory loaded:', cityDirectory.length);
+
+        if (!searchForm || !departureInput || !arrivalInput) {
+            console.error('[FlyNova] Critical form elements missing');
+            return;
+        }
+        if (typeof AIRPORTS === 'undefined' || !Array.isArray(AIRPORTS)) {
+            console.error('[FlyNova] AIRPORTS data is missing or invalid');
+            return;
+        }
+
+        const today = new Date();
+        today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+        departureDate.min = today.toISOString().split('T')[0];
+        returnDate.min = departureDate.min;
+
+        function normalize(value) {
+            return (value || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeRegex(value) {
+            return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function highlight(text, query) {
+            const safeText = escapeHtml(text);
+            const term = String(query || '').trim();
+            if (!term) return safeText;
+            return safeText.replace(new RegExp('(' + escapeRegex(term) + ')', 'ig'), '<mark style="background:#ffe3a3;color:#0d1b3e;padding:0 2px;border-radius:3px;font-weight:600;">$1</mark>');
+        }
+
+        function searchAirports(query) {
+            const term = normalize(query);
+            if (!term) return AIRPORTS.slice(0, 50);
+
+            return AIRPORTS.map(function (ap) {
+                let score = 0;
+                const iata = ap.iata.toLowerCase();
+                const city = normalize(ap.city);
+                const country = normalize(ap.country);
+                const name = normalize(ap.name);
+
+                if (iata === term) score += 100;
+                else if (iata.startsWith(term)) score += 80;
+                else if (iata.includes(term)) score += 60;
+
+                if (city === term) score += 70;
+                else if (city.startsWith(term)) score += 50;
+                else if (city.includes(term)) score += 30;
+
+                if (name === term) score += 60;
+                else if (name.startsWith(term)) score += 40;
+                else if (name.includes(term)) score += 20;
+
+                if (country === term) score += 40;
+                else if (country.startsWith(term)) score += 20;
+                else if (country.includes(term)) score += 10;
+
+                return { airport: ap, score: score };
+            })
+            .filter(function (item) { return item.score > 0; })
+            .sort(function (a, b) { return b.score - a.score; })
+            .slice(0, 100)
+            .map(function (item) { return item.airport; });
+        }
+
+        function displayValue(airport) {
+            return airport.iata + ' - ' + airport.city;
+        }
+
+        function hideSuggestions(container) {
+            if (container) {
+                container.hidden = true;
+                container.innerHTML = '';
+                container._activeIndex = -1;
+            }
+        }
+
+        function renderSuggestions(container, input, query, isFrom) {
+            if (!container) return;
+            container.innerHTML = '';
+
+            console.log('[FlyNova] Searching airports for query:', query);
+            const results = searchAirports(query);
+            console.log('[FlyNova] Search results:', results.length);
+
+            if (!results.length) {
+                container.innerHTML = '<div class="autocomplete-item" style="cursor:default;opacity:0.7;"><i class="bi bi-x-circle"></i><span>No airports found.</span></div>';
+                container.hidden = false;
+                container._activeIndex = -1;
+                return;
+            }
+
+            results.forEach(function (airport) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'autocomplete-item';
+                button.setAttribute('data-iata', airport.iata);
+                button.innerHTML =
+                    '<i class="bi bi-geo-alt"></i>' +
+                    '<span style="flex:1;">' +
+                        '<div style="font-weight:600;">' + highlight(airport.name + ' (' + airport.iata + ')', query) + '</div>' +
+                        '<div style="font-size:0.85rem;opacity:0.8;">' + highlight(airport.city + ', ' + airport.country, query) + '</div>' +
+                    '</span>';
+                button.addEventListener('mousedown', function (event) {
+                    event.preventDefault();
+                    selectAirport(input, container, airport, isFrom);
+                });
+                button.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    selectAirport(input, container, airport, isFrom);
+                });
+                container.appendChild(button);
+            });
+
+            container.hidden = false;
+            container._activeIndex = -1;
+        }
+
+        function selectAirport(input, container, airport, isFrom) {
+            console.log('[FlyNova] Selected airport:', airport.iata, airport.name, isFrom ? '(From)' : '(To)');
+            input.value = displayValue(airport);
+            input.dataset.airport = JSON.stringify(airport);
+            if (isFrom) {
+                document.getElementById('departureAirportCode').value = airport.iata;
+                document.getElementById('departureAirportData').value = JSON.stringify(airport);
+            } else {
+                document.getElementById('arrivalAirportCode').value = airport.iata;
+                document.getElementById('arrivalAirportData').value = JSON.stringify(airport);
+            }
+            hideSuggestions(container);
+        }
+
+        function scheduleSuggestions(input, container, isFrom) {
+            const term = input.value.trim();
+            console.log('[FlyNova] Scheduling suggestions for:', term);
+            if (suggestionTimers.has(input)) {
+                clearTimeout(suggestionTimers.get(input));
+            }
+            suggestionTimers.set(input, setTimeout(function () {
+                renderSuggestions(container, input, term, isFrom);
+            }, 120));
+        }
+
+        function setActiveItem(container, index) {
+            const items = container.querySelectorAll('.autocomplete-item[data-iata]');
+            items.forEach(function (item, i) {
+                item.style.background = (i === index) ? 'rgba(255,255,255,0.12)' : '';
+                item.style.transform = (i === index) ? 'translateX(2px)' : '';
+            });
+            if (index >= 0 && items[index]) {
+                items[index].scrollIntoView({ block: 'nearest' });
+            }
+            container._activeIndex = index;
+        }
+
+        function setupKeyboard(input, container, isFrom) {
+            input.addEventListener('keydown', function (event) {
+                if (container.hidden) return;
+                const items = container.querySelectorAll('.autocomplete-item[data-iata]');
+                let index = container._activeIndex || -1;
+
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    index = Math.min(index + 1, items.length - 1);
+                    setActiveItem(container, index);
+                } else if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    index = Math.max(index - 1, 0);
+                    setActiveItem(container, index);
+                } else if (event.key === 'Enter') {
+                    if (index >= 0 && items[index]) {
+                        event.preventDefault();
+                        items[index].dispatchEvent(new Event('mousedown'));
+                    }
+                } else if (event.key === 'Escape') {
+                    hideSuggestions(container);
+                    input.blur();
+                }
+            });
+        }
+
+        departureInput.addEventListener('input', function () {
+            document.getElementById('departureAirportCode').value = '';
+            document.getElementById('departureAirportData').value = '';
+            delete departureInput.dataset.airport;
+            scheduleSuggestions(departureInput, departureSuggestions, true);
+        });
+        arrivalInput.addEventListener('input', function () {
+            document.getElementById('arrivalAirportCode').value = '';
+            document.getElementById('arrivalAirportData').value = '';
+            delete arrivalInput.dataset.airport;
+            scheduleSuggestions(arrivalInput, arrivalSuggestions, false);
+        });
+        departureInput.addEventListener('focus', function () {
+            scheduleSuggestions(departureInput, departureSuggestions, true);
+        });
+        arrivalInput.addEventListener('focus', function () {
+            scheduleSuggestions(arrivalInput, arrivalSuggestions, false);
+        });
+
+        setupKeyboard(departureInput, departureSuggestions, true);
+        setupKeyboard(arrivalInput, arrivalSuggestions, false);
+
+        document.addEventListener('click', (event) => {
+            if (!departureSuggestions.contains(event.target) && event.target !== departureInput) {
+                hideSuggestions(departureSuggestions);
+            }
+            if (!arrivalSuggestions.contains(event.target) && event.target !== arrivalInput) {
+                hideSuggestions(arrivalSuggestions);
+            }
+            if (!travelerPanel.contains(event.target) && !travelerTrigger.contains(event.target)) {
+                travelerPanel.hidden = true;
+            }
+        });
+
+        swapRouteBtn.addEventListener('click', () => {
+            const from = departureInput.value;
+            const fromCode = document.getElementById('departureAirportCode').value;
+            const fromData = document.getElementById('departureAirportData').value;
+            const fromDataset = departureInput.dataset.airport;
+
+            departureInput.value = arrivalInput.value;
+            document.getElementById('departureAirportCode').value = document.getElementById('arrivalAirportCode').value;
+            document.getElementById('departureAirportData').value = document.getElementById('arrivalAirportData').value;
+            departureInput.dataset.airport = arrivalInput.dataset.airport || '';
+
+            arrivalInput.value = from;
+            document.getElementById('arrivalAirportCode').value = fromCode;
+            document.getElementById('arrivalAirportData').value = fromData;
+            arrivalInput.dataset.airport = fromDataset || '';
+
+            swapRouteBtn.classList.add('swap-animate');
+            window.setTimeout(() => swapRouteBtn.classList.remove('swap-animate'), 300);
+        });
+
+        function setTripType(value) {
+            tripTypeInput.value = value;
+            tripChips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.tripChip === value));
+            returnDateWrap.classList.toggle('is-hidden', value !== 'return');
+            if (value !== 'return') {
+                returnDate.value = '';
+            }
+        }
+
+        tripChips.forEach((chip) => {
+            chip.addEventListener('click', () => setTripType(chip.dataset.tripChip));
+        });
+
+        travelerTrigger.addEventListener('click', () => {
+            travelerPanel.hidden = !travelerPanel.hidden;
+        });
+
+        function refreshTravelerSummary() {
+            adultsValue.textContent = adultsInput.value;
+            childrenValue.textContent = childrenInput.value;
+            infantsValue.textContent = infantsInput.value;
+
+            const total = Number(adultsInput.value) + Number(childrenInput.value) + Number(infantsInput.value);
+            travelerSummary.textContent = total === 1 ? '1 traveler' : `${total} travelers`;
+        }
+
+        function updateCounter(target, delta) {
+            const input = document.getElementById(`${target}Input`);
+            const valueNode = document.getElementById(`${target}Value`);
+            const minimum = target === 'adults' ? 1 : 0;
+            const current = Number(input.value || '0');
+            const next = Math.max(minimum, current + delta);
+            input.value = String(next);
+            valueNode.textContent = String(next);
+            refreshTravelerSummary();
+        }
+
+        document.querySelectorAll('.counter-btn').forEach((button) => {
+            button.addEventListener('click', () => {
+                updateCounter(button.dataset.target, Number(button.dataset.step));
+            });
+        });
+
+        destinationButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                departureInput.value = button.dataset.from;
+                arrivalInput.value = button.dataset.to;
+                hideSuggestions(departureSuggestions);
+                hideSuggestions(arrivalSuggestions);
+            });
+        });
+
+        function readRecentSearches() {
+            try {
+                return JSON.parse(localStorage.getItem(recentStorageKey) || '[]');
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function renderRecentSearches() {
+            const items = readRecentSearches();
+            recentSearchList.innerHTML = '';
+
+            if (!items.length) {
+                recentSearchList.innerHTML = '<span class="recent-search-empty">No recent searches yet</span>';
+                return;
+            }
+
+            items.forEach((item) => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'recent-search-chip';
+                chip.textContent = `${item.from} → ${item.to}`;
+                chip.addEventListener('click', () => {
+                    departureInput.value = item.from;
+                    arrivalInput.value = item.to;
+                    departureDate.value = item.date;
+                    setTripType(item.tripType || 'oneway');
+                    adultsInput.value = item.adults || '1';
+                    childrenInput.value = item.children || '0';
+                    infantsInput.value = item.infants || '0';
+                    travelClassSelect.value = item.travelClass || 'Economy';
+                    refreshTravelerSummary();
+                });
+                recentSearchList.appendChild(chip);
+            });
+        }
+
+        function saveRecentSearch(search) {
+            const items = readRecentSearches().filter((item) => {
+                return item.from !== search.from || item.to !== search.to || item.date !== search.date;
+            });
+            items.unshift(search);
+            localStorage.setItem(recentStorageKey, JSON.stringify(items.slice(0, 4)));
+            renderRecentSearches();
+        }
+
+            function validateForm(fromValue, toValue, dateValue, passengerCount) {
+                const errors = [];
+
+                if (!fromValue) {
+                    errors.push('Choose a departure airport or city.');
+                }
+                if (!toValue) {
+                    errors.push('Choose an arrival airport or city.');
+                }
+                if (fromValue && toValue && normalize(fromValue) === normalize(toValue)) {
+                    errors.push('Departure and arrival locations must be different.');
+                }
+                if (!dateValue) {
+                    errors.push('Select a departure date.');
+                }
+                if (passengerCount < 1) {
+                    errors.push('At least one traveler is required.');
+                }
+
+                return errors;
+            }
+
+            function formatTime(value) {
+                if (!value) return '--:--';
+                const parsed = new Date(value);
+                if (Number.isNaN(parsed.getTime())) return '--:--';
+                return parsed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function shuffleArray(items) {
+                const arr = items.slice();
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            function renderConnectionFlightSample() {
+                if (!lastFlightResults.length) {
+                    return;
+                }
+
+                const sampleSize = Math.min(lastFlightResults.length, lastFlightResults.length <= 4 ? lastFlightResults.length : Math.floor(Math.random() * 2) + 3);
+                const sample = shuffleArray(lastFlightResults).slice(0, sampleSize);
+                renderFlightResults(sample, false);
+                liveResultsSummary.textContent = '';
+                isShowingSample = true;
+                if (connectionFlightBtn) {
+                    connectionFlightBtn.textContent = 'Show All Flights';
+                }
+            }
+
+            function restoreAllFlights() {
+                if (!lastFlightResults.length) {
+                    return;
+                }
+
+                renderFlightResults(lastFlightResults, false);
+                isShowingSample = false;
+                if (connectionFlightBtn) {
+                    connectionFlightBtn.textContent = 'Connection Flight';
+                }
+            }
+
+            function renderLoadingState() {
+                resultsContainer.innerHTML = `
+                    <div class="live-loading-state">
+                        <div class="spinner-border text-warning mb-3" role="status" aria-hidden="true"></div>
+                        <h3 class="h5 fw-bold text-white mb-2">Searching live flights...</h3>
+                        <p class="mb-0 text-white-50">Querying AviationStack and preparing the best routes.</p>
+                    </div>
+                `;
+                liveResultsSummary.textContent = 'Loading live flight options...';
+            }
+
+            function renderFlightResults(result, saveLast = true) {
+                const flights = Array.isArray(result) ? result : (result?.flights || []);
+                const source = Array.isArray(result) ? 'live' : (result?.source || 'live');
+                const fallbackUsed = Array.isArray(result) ? false : Boolean(result?.fallbackUsed);
+                const isCachedLive = source === 'aviationstack-cache';
+
+                resultsContainer.innerHTML = '';
+
+                if (!flights || !flights.length) {
+                    resultsContainer.innerHTML = `
+                        <div class="live-no-results">
+                            <i class="bi bi-airplane display-6 d-block mb-2"></i>
+                            <h3 class="h5 fw-bold mb-2">No flights found</h3>
+                            <p class="mb-0">Try a different date or route and search again.</p>
+                        </div>
+                    `;
+                    liveResultsSummary.textContent = fallbackUsed
+                        ? 'AviationStack live search is unavailable right now.'
+                        : 'No live flights found for this search.';
+                    return;
+                }
+
+                liveResultsSummary.textContent = fallbackUsed
+                    ? ''
+                    : isCachedLive
+                        ? `${flights.length} live flight${flights.length === 1 ? '' : 's'} found from cache`
+                        : `${flights.length} live flight${flights.length === 1 ? '' : 's'} found`;
+
+                if (saveLast) {
+                    lastFlightResults = flights.slice();
+                    isShowingSample = false;
+                    if (connectionFlightBtn) {
+                        connectionFlightBtn.textContent = 'Connection Flight';
+                    }
+                }
+
+                flights.forEach((flight, index) => {
+                    // robustly extract leg data with multiple fallbacks to avoid placeholders
+                    const dep = flight.departure || flight.dep || flight.from || {};
+                    const arr = flight.arrival || flight.arr || flight.to || {};
+
+                    const depTimeRaw = dep.time || dep.scheduled || dep.scheduledTime || dep.localTime || dep.datetime || '';
+                    const arrTimeRaw = arr.time || arr.scheduled || arr.scheduledTime || arr.localTime || arr.datetime || '';
+
+                    const depIata = dep.iata || dep.code || dep.iataCode || '--';
+                    const arrIata = arr.iata || arr.code || arr.iataCode || '--';
+
+                    const depAirport = dep.airport || dep.name || dep.airportName || 'Unknown departure airport';
+                    const arrAirport = arr.airport || arr.name || arr.airportName || 'Unknown arrival airport';
+
+                    // if essential route info is missing, skip rendering this card
+                    if (!depIata || depIata === '--' || !arrIata || arrIata === '--') {
+                        return;
+                    }
+
+                    const depTime = formatTime(depTimeRaw);
+                    const arrTime = formatTime(arrTimeRaw);
+
+                    const airline = flight.airline || flight.airlineName || flight.carrier || 'Unknown Airline';
+                    const flightNum = flight.flightNumber || flight.number || flight.flight_no || 'Unknown';
+                    const status = (flight.status || 'scheduled').toString();
+                    const duration = flight.durationLabel || flight.duration || 'N/A';
+                    const priceLabel = flight.priceLabel || flight.totalPriceLabel || (flight.price ? ('$' + flight.price) : '$0.00');
+                    const stopsLabel = flight.stopsLabel || 'Non-stop';
+                    const isConnecting = stopsLabel.toLowerCase() !== 'non-stop';
+
+                    const midSectionHtml = isConnecting 
+                        ? `<div class="live-duration fw-bold text-warning">${escapeHtml(duration)}</div>
+                           <div class="live-line-connecting">
+                               <div class="zigzag-path"></div>
+                               <div class="connecting-label">${escapeHtml(stopsLabel)}</div>
+                           </div>`
+                        : `<div class="live-duration">${escapeHtml(duration)}</div>
+                           <div class="live-line">──────✈──────</div>
+                           <div class="live-stops">${escapeHtml(stopsLabel)}</div>`;
+
+                    const card = document.createElement('article');
+                    card.className = isConnecting ? 'live-flight-card connecting' : 'live-flight-card';
+                    card.innerHTML = `
+                        <div class="live-card-top">
+                            <div class="live-airline">
+                                <img class="live-airline-logo" src="${flight.airlineLogo || ''}" alt="${airline} logo" onerror="this.style.display='none'">
+                                <div>
+                                    <div class="live-airline-name">${escapeHtml(airline)}</div>
+                                    <div class="live-flight-number">${escapeHtml(flightNum)}</div>
+                                </div>
+                            </div>
+                            <span class="live-status status-${String(status).toLowerCase()}">${escapeHtml(status)}</span>
+                        </div>
+
+                        <div class="live-route">
+                            <div class="live-leg">
+                                <div class="live-time">${escapeHtml(depTime)}</div>
+                                <div class="live-iata">${escapeHtml(depIata)}</div>
+                                <div class="live-airport">${escapeHtml(depAirport)}</div>
+                            </div>
+
+                            <div class="live-mid">
+                                ${midSectionHtml}
+                            </div>
+
+                            <div class="live-leg text-end">
+                                <div class="live-time">${escapeHtml(arrTime)}</div>
+                                <div class="live-iata">${escapeHtml(arrIata)}</div>
+                                <div class="live-airport">${escapeHtml(arrAirport)}</div>
+                            </div>
+                        </div>
+
+                        <div class="live-card-footer">
+                            <div class="live-price">
+                                <span class="live-price-label">per person</span>
+                                <strong>${escapeHtml(priceLabel)}</strong>
+                            </div>
+                            <div class="live-footer-actions">
+                                <button type="button" class="select-btn live-toggle-btn" data-index="${index}">${escapeHtml(flight.actionLabel || 'Select Flight')}</button>
+                                <button type="button" class="select-btn booking-btn">Booking</button>
+                            </div>
+                        </div>
+
+                        <div class="live-details d-none">
+                            <div><strong>Cabin:</strong> ${escapeHtml(flight.cabinClass || travelClassSelect.value || 'Economy')}</div>
+                            <div><strong>Aircraft:</strong> ${escapeHtml(flight.aircraftType || 'N/A')}</div>
+                            <div><strong>Duration:</strong> ${escapeHtml(duration)}</div>
+                        </div>
+                    `;
+
+                    card.querySelector('.live-toggle-btn').addEventListener('click', () => {
+                        card.querySelector('.live-details').classList.toggle('d-none');
+                    });
+
+                    // Attach booking button listener
+                    const bookingBtn = card.querySelector('.booking-btn');
+                    if (bookingBtn) {
+                        card.flightId = flight.flightId || flight.id;
+                        card.detailLink = flight.detailLink;
+                        card.primaryFlightId = flight.primaryFlightId;
+                        card.secondaryFlightId = flight.secondaryFlightId;
+                        card.legs = flight.legs;
+
+                        bookingBtn.addEventListener('click', () => {
+                            const flightId = card.primaryFlightId ?? card.flightId ?? card.legs?.[0]?.flightId;
+                            const secondFlightId = card.secondaryFlightId ?? card.legs?.[1]?.flightId;
+                            const itinerary = card.legs?.map(l => l.flightId).filter(Boolean).join(',');
+
+                            // Persist selected flight data to localStorage
+                            try {
+                                const selected = {
+                                    flightId: flightId ?? null,
+                                    firstFlightId: (flightId && secondFlightId) ? flightId : null,
+                                    secondFlightId: secondFlightId ?? null,
+                                    airline: flight.airline ?? '',
+                                    flightNumber: flight.flightNumber ?? (flight.legs?.[0]?.flightNumber) ?? '',
+                                    departure: depTimeRaw ?? '',
+                                    arrival: arrTimeRaw ?? '',
+                                    departureTime: depTimeRaw ?? '',
+                                    arrivalTime: arrTimeRaw ?? '',
+                                    origin: depIata ?? '',
+                                    destination: arrIata ?? '',
+                                    departureCode: depIata ?? '',
+                                    arrivalCode: arrIata ?? '',
+                                    originFull: depAirport ?? '',
+                                    destFull: arrAirport ?? '',
+                                    departureAirport: depAirport ?? '',
+                                    arrivalAirport: arrAirport ?? '',
+                                    duration: flight.durationLabel ?? '',
+                                    price: Number(flight.price ?? flight.totalPrice ?? 0),
+                                    travelClass: flight.cabinClass ?? travelClassSelect.value ?? 'Economy',
+                                    kind: isConnecting ? 'connecting' : 'direct',
+                                    bookingSummary: `${depIata || ''} → ${arrIata || ''} (${flight.flightNumber || ''})`,
+                                    itinerary: itinerary ?? null
+                                };
+                                localStorage.setItem('selectedFlight', JSON.stringify(selected));
+                            } catch (e) {
+                                console.warn('Could not save selectedFlight to localStorage', e);
+                            }
+
+                            if (flightId && secondFlightId) {
+                                window.location.href = `/booking/confirm?firstFlightId=${encodeURIComponent(flightId)}&secondFlightId=${encodeURIComponent(secondFlightId)}`;
+                            } else if (flightId) {
+                                window.location.href = `/booking/confirm?flightId=${encodeURIComponent(flightId)}`;
+                            } else if (itinerary) {
+                                window.location.href = `/booking/confirm?itinerary=${encodeURIComponent(itinerary)}`;
+                            } else if (card.detailLink && card.detailLink.includes('/booking/confirm')) {
+                                window.location.href = card.detailLink;
+                            } else {
+                                window.location.href = '/booking/confirm';
+                            }
+                        });
+                    }
+
+                    resultsContainer.appendChild(card);
+                });
+            }
+
+        function extractCityFromDisplay(value) {
+            const text = String(value || '').trim();
+            if (!text) return '';
+            const separatorIndex = text.indexOf(' - ');
+            if (separatorIndex >= 0) return text.slice(separatorIndex + 3).trim();
+            return text;
+        }
+
+        if (connectionFlightBtn) {
+            connectionFlightBtn.addEventListener('click', () => {
+                if (isShowingSample) {
+                    restoreAllFlights();
+                } else {
+                    renderConnectionFlightSample();
+                }
+            });
+        }
+
+        searchForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const fromValue = departureInput.value.trim();
+            const toValue = arrivalInput.value.trim();
+            const dateValue = departureDate.value;
+            const totalPassengers = Number(adultsInput.value || '0') + Number(childrenInput.value || '0') + Number(infantsInput.value || '0');
+            const validationErrors = validateForm(fromValue, toValue, dateValue, totalPassengers);
+
+            if (validationErrors.length) {
+                resultsContainer.innerHTML = `
+                    <div class="live-no-results live-error-state">
+                        <i class="bi bi-exclamation-triangle display-6 d-block mb-2"></i>
+                        <h3 class="h5 fw-bold mb-2">Please fix the form</h3>
+                        <p class="mb-0">${validationErrors.join(' ')}</p>
+                    </div>
+                `;
+                liveResultsSummary.textContent = 'Search could not be started.';
+                return;
+            }
+
+            if (!travelClassSelect.value) {
+                travelClassSelect.value = 'Economy';
+            }
+
+            searchBtn.disabled = true;
+            searchBtnLabel.classList.add('d-none');
+            searchBtnLoading.classList.remove('d-none');
+            renderLoadingState();
+
+            try {
+                const result = await window.flightService.searchFlights({
+                    departureCity: extractCityFromDisplay(fromValue),
+                    arrivalCity: extractCityFromDisplay(toValue),
+                    departureAirportCode: document.getElementById('departureAirportCode').value,
+                    arrivalAirportCode: document.getElementById('arrivalAirportCode').value,
+                    departureDate: dateValue,
+                    adults: adultsInput.value,
+                    children: childrenInput.value,
+                    infants: infantsInput.value,
+                    travelClass: travelClassSelect.value || 'Economy',
+                    tripType: tripTypeInput.value,
+                    sort: document.getElementById('sort')?.value || 'cheapest'
+                });
+
+                renderFlightResults(result);
+
+                saveRecentSearch({
+                    from: extractCityFromDisplay(fromValue),
+                    to: extractCityFromDisplay(toValue),
+                    date: dateValue,
+                    tripType: tripTypeInput.value,
+                    adults: adultsInput.value,
+                    children: childrenInput.value,
+                    infants: infantsInput.value,
+                    travelClass: travelClassSelect.value || 'Economy'
+                });
+            } catch (error) {
+                console.error('[FlyNova] Live flight search failed:', error);
+                resultsContainer.innerHTML = `
+                    <div class="live-no-results live-error-state">
+                        <i class="bi bi-x-circle display-6 d-block mb-2"></i>
+                        <h3 class="h5 fw-bold mb-2">Search failed</h3>
+                        <p class="mb-0">Unable to load live results right now. Please try again.</p>
+                    </div>
+                `;
+                liveResultsSummary.textContent = 'Live search failed.';
+            } finally {
+                searchBtn.disabled = false;
+                searchBtnLabel.classList.remove('d-none');
+                searchBtnLoading.classList.add('d-none');
+            }
+        });
+
+        setTripType('oneway');
+        refreshTravelerSummary();
+        renderRecentSearches();
+    })();
+    </script>
+</section>
+</th:block>

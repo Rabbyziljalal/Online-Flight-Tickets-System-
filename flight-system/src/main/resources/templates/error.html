@@ -1,0 +1,21 @@
+<th:block th:replace="~{layout/base :: layout(~{::section}, 'FlyNova.com | Error')}" xmlns:th="http://www.thymeleaf.org">
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <span class="badge rounded-pill text-bg-danger" th:text="${statusCode} ?: 'Error'">Error</span>
+                    </div>
+                    <h1 class="display-6 fw-bold mb-3" th:text="${errorTitle} ?: 'Something went wrong.'">Something went wrong.</h1>
+                    <p class="lead text-muted mb-4" th:text="${errorMessage} ?: 'The page you requested cannot be displayed at this time.'">We could not display the requested page.</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a class="btn btn-sky-navy px-4" th:href="@{/search}">Return Home</a>
+                        <a class="btn btn-outline-secondary px-4" th:href="@{/booking/checkin}">Try Check-In Again</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</th:block>

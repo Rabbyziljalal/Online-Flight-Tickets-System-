@@ -1,0 +1,282 @@
+<th:block th:replace="~{layout/base :: layout(~{::section}, 'FlyNova.com | Sign In')}" xmlns:th="http://www.thymeleaf.org">
+<section>
+    <style>
+        .hero-section {
+            height: 500px;
+            min-height: 500px;
+            background-image: url('https://static.vecteezy.com/system/resources/thumbnails/025/524/969/small_2x/airport-building-international-terminal-rushing-people-to-land-blurred-background-ai-generated-image-photo.jpg');
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        .hero-overlay {
+            background: rgba(0, 0, 0, 0.35);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-content {
+            text-align: center;
+            color: #ffffff;
+            padding: 0 16px;
+        }
+
+        .hero-content h2 {
+            font-size: clamp(1.75rem, 4vw, 2.75rem);
+            font-weight: 800;
+            margin: 0 0 8px;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .hero-content p {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            margin: 0;
+            opacity: 0.9;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .login-container {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 0 16px 80px;
+            margin-top: 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .sw-login-card {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 20px;
+            padding: 32px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .sw-airplane-icon {
+            width: 56px;
+            height: 56px;
+            display: block;
+            margin: 0 auto 14px;
+        }
+
+        .sw-brand {
+            color: #1B2B5E;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 6px;
+        }
+
+        .sw-title {
+            color: #1B2B5E;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sw-subtitle {
+            color: rgba(27, 43, 94, 0.6);
+            text-align: center;
+            font-size: 14px;
+            margin: 6px 0 24px;
+        }
+
+        .sw-label {
+            color: rgba(27, 43, 94, 0.75);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .sw-field-wrap {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .sw-field-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: #1B2B5E;
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .sw-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(27, 43, 94, 0.15);
+            border-radius: 12px;
+            color: #1B2B5E;
+            padding: 14px 16px 14px 45px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            font-size: 15px;
+        }
+
+        .sw-input::placeholder {
+            color: rgba(27, 43, 94, 0.4);
+        }
+
+        .sw-input:focus {
+            background: #ffffff;
+            border-color: rgba(245, 166, 35, 0.7);
+            box-shadow: 0 0 0 0.2rem rgba(245, 166, 35, 0.12);
+        }
+
+        .sw-btn {
+            width: 100%;
+            border: 0;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #1B2B5E, #2A3F7E);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        .sw-btn:hover,
+        .sw-btn:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(27, 43, 94, 0.35);
+        }
+
+        .sw-footnote {
+            margin: 20px 0 0;
+            text-align: center;
+            color: rgba(27, 43, 94, 0.65);
+            font-size: 14px;
+        }
+
+        .sw-footnote a {
+            color: #E8A020;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .sw-footnote a:hover {
+            text-decoration: underline;
+        }
+
+        /* Alert overrides for light card */
+        .sw-login-card .alert {
+            border-radius: 10px;
+            font-size: 14px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 576px) {
+            .hero-section {
+                height: 360px;
+                min-height: 360px;
+            }
+
+            .login-container {
+                margin-top: 0;
+                padding: 0 12px 48px;
+            }
+
+            .sw-login-card {
+                max-width: 100%;
+                padding: 24px;
+                border-radius: 18px;
+            }
+
+            .sw-brand {
+                font-size: 22px;
+            }
+
+            .sw-title {
+                font-size: 18px;
+            }
+        }
+
+        @media (min-width: 1024px) and (max-width: 1919px) {
+            .hero-section {
+                height: 520px;
+                min-height: 520px;
+            }
+        }
+
+        @media (min-width: 1920px) {
+            .hero-section {
+                height: 560px;
+                min-height: 560px;
+            }
+        }
+    </style>
+
+    <div class="hero-section">
+        <div class="hero-overlay">
+            <div class="hero-content">
+                <h2>Welcome to FlyNova</h2>
+                <p>Your journey begins here. Sign in to manage bookings and check in.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="login-container">
+        <div class="sw-login-card">
+            <svg class="sw-airplane-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M8 34L56 18" stroke="#E8A020" stroke-width="5" stroke-linecap="round"/>
+                <path d="M12 44L56 30" stroke="#E8A020" stroke-width="5" stroke-linecap="round"/>
+                <path d="M14 28L30 10L36 16L22 30" stroke="#E8A020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            <h1 class="sw-brand">FlyNova.com</h1>
+            <h2 class="sw-title">Sign In</h2>
+            <p class="sw-subtitle">Access your bookings and boarding passes</p>
+
+            <div th:if="${error}" class="alert alert-danger border-0">Invalid email or password.</div>
+            <div th:if="${logout}" class="alert alert-success border-0">You have been logged out.</div>
+            <div th:if="${registered}" class="alert alert-info border-0">Account created. Please sign in.</div>
+            <div th:if="${message}" class="alert alert-warning border-0" th:text="${message}"></div>
+
+            <form th:action="@{/login}" method="post" autocomplete="on">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                <label class="sw-label" for="email">Email</label>
+                <div class="sw-field-wrap">
+                    <svg class="sw-field-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M4 6H20V18H4V6Z" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M4 7L12 13L20 7" stroke="currentColor" stroke-width="1.8"/>
+                    </svg>
+                    <input id="email" name="email" type="email" class="sw-input" placeholder="you@example.com" autocomplete="email" required>
+                </div>
+
+                <label class="sw-label" for="password">Password</label>
+                <div class="sw-field-wrap">
+                    <svg class="sw-field-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M7 11V8C7 5.24 9.24 3 12 3C14.76 3 17 5.24 17 8V11" stroke="currentColor" stroke-width="1.8"/>
+                        <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                    </svg>
+                    <input id="password" name="password" type="password" class="sw-input" placeholder="Enter your password" autocomplete="current-password" required>
+                </div>
+
+                <button class="sw-btn" type="submit">Sign In</button>
+            </form>
+
+            <p class="sw-footnote">Don't have an account? <a th:href="@{/register}">Register</a></p>
+        </div>
+    </div>
+</section>
+</th:block>

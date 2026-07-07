@@ -1,0 +1,342 @@
+<th:block th:replace="layout/base :: layout(~{::section}, 'FlyNova.com | Booking Flow')" xmlns:th="http://www.thymeleaf.org">
+<section class="container py-5 booking-flow-page" th:attr="data-confirmed=${bookingConfirmed}">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <span class="flynova-section-label">Booking Flow</span>
+            <h1 class="h2 fw-bold mb-1">Complete your trip in 4 steps</h1>
+            <p class="text-muted mb-0">Passenger details, seat selection, review, and confirmation in one flow.</p>
+        </div>
+        <div class="booking-stepper">
+            <span class="step-dot active" data-step-indicator="1">1</span>
+            <span class="step-line"></span>
+            <span class="step-dot" data-step-indicator="2">2</span>
+            <span class="step-line"></span>
+            <span class="step-dot" data-step-indicator="3">3</span>
+            <span class="step-line"></span>
+            <span class="step-dot" data-step-indicator="4">4</span>
+        </div>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger shadow-sm" th:text="${error}">Error</div>
+    <div th:if="${confirmationMessage}" class="alert alert-success shadow-sm" th:text="${confirmationMessage}">Confirmation prepared</div>
+
+    <div class="booking-flow-card">
+        <div class="booking-flow-nav mb-4">
+            <button class="booking-tab active" type="button" data-step="1">1. Passenger Details</button>
+            <button class="booking-tab" type="button" data-step="2">2. Review & Confirm</button>
+            <button class="booking-tab" type="button" data-step="3">3. Booking Confirmed</button>
+        </div>
+
+        <form id="bookingFlowForm"
+              th:action="@{/booking/confirm}"
+              method="post"
+              th:attr="data-confirmed=${bookingConfirmed},data-current-seat=${selectedSeatId != null ? selectedSeatId : ''},data-current-seat-label=${selectedSeatLabel != null ? selectedSeatLabel : ''}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="flightId" th:value="${flight != null ? flight.id : ''}">
+            <input type="hidden" name="firstFlightId" th:value="${firstFlight != null ? firstFlight.id : ''}">
+            <input type="hidden" name="secondFlightId" th:value="${secondFlight != null ? secondFlight.id : ''}">
+            <input type="hidden" name="travelClass" th:value="${travelClass}">
+            <input type="hidden" name="bookingSummary" th:value="${bookingSummary}">
+            <input type="hidden" name="totalPrice" th:value="${totalPrice}">
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            try {
+                const raw = localStorage.getItem('selectedFlight');
+                if (!raw) return;
+                const sel = JSON.parse(raw);
+                if (!sel) return;
+
+                const flightInput = document.querySelector('input[name="flightId"]');
+                const firstInput = document.querySelector('input[name="firstFlightId"]');
+                const secondInput = document.querySelector('input[name="secondFlightId"]');
+                const travelClassInput = document.querySelector('input[name="travelClass"]');
+                const bookingSummaryInput = document.querySelector('input[name="bookingSummary"]');
+                const totalPriceInput = document.querySelector('input[name="totalPrice"]');
+
+                if (flightInput && sel.flightId) flightInput.value = sel.flightId;
+                if (firstInput && sel.firstFlightId) firstInput.value = sel.firstFlightId;
+                if (secondInput && sel.secondFlightId) secondInput.value = sel.secondFlightId;
+                if (travelClassInput && sel.travelClass) travelClassInput.value = sel.travelClass;
+
+                // Robust fallbacks for airport names and times from selected flight object
+                const tryProp = (obj, ...props) => {
+                    if (!obj) return null;
+                    for (const p of props) {
+                        const v = obj[p];
+                        if (v !== undefined && v !== null && v !== '') return v;
+                    }
+                    return null;
+                };
+
+                // helper to extract city/name from possible airport object or string
+                const airportToName = a => {
+                    if (!a) return null;
+                    if (typeof a === 'string') return a;
+                    // common shapes: { city:, name:, airport:, code: }
+                    return tryProp(a, 'city', 'name', 'airport', 'displayName') || null;
+                };
+
+                const depFromSel = airportToName(sel.departureAirport) || airportToName(sel.originFull) || airportToName(sel.origin) || airportToName(sel.originAirport) || null;
+                const arrFromSel = airportToName(sel.arrivalAirport) || airportToName(sel.destFull) || airportToName(sel.destination) || airportToName(sel.destAirport) || null;
+
+                // legs fallback for structured responses
+                const leg0 = Array.isArray(sel.legs) && sel.legs.length ? sel.legs[0] : null;
+                const legLast = Array.isArray(sel.legs) && sel.legs.length ? sel.legs[sel.legs.length - 1] : null;
+
+                const depAirport = depFromSel || airportToName(tryProp(leg0, 'departure', 'from')) || airportToName(tryProp(sel, 'departure', 'dep')) || '';
+                const arrAirport = arrFromSel || airportToName(tryProp(legLast, 'arrival', 'to')) || airportToName(tryProp(sel, 'arrival', 'arr')) || '';
+
+                // times: look for direct string fields first, then nested objects, then legs
+                const rawDep = tryProp(sel, 'departureTime', 'depTime');
+                const rawArr = tryProp(sel, 'arrivalTime', 'arrTime');
+                const depTime = (typeof rawDep === 'string' && rawDep)
+                    ? rawDep
+                    : (typeof sel.departure === 'string' && sel.departure)
+                        ? sel.departure
+                        : (sel.departure && typeof sel.departure === 'object'
+                            ? (tryProp(sel.departure, 'scheduled', 'datetime', 'time') || '')
+                            : (leg0 && leg0.departure
+                                ? (tryProp(leg0.departure, 'scheduled', 'datetime', 'time') || '')
+                                : ''));
+                const arrTime = (typeof rawArr === 'string' && rawArr)
+                    ? rawArr
+                    : (typeof sel.arrival === 'string' && sel.arrival)
+                        ? sel.arrival
+                        : (sel.arrival && typeof sel.arrival === 'object'
+                            ? (tryProp(sel.arrival, 'scheduled', 'datetime', 'time') || '')
+                            : (legLast && legLast.arrival
+                                ? (tryProp(legLast.arrival, 'scheduled', 'datetime', 'time') || '')
+                                : ''));
+                const routeName = `${depAirport} → ${arrAirport}`.trim();
+
+                if (bookingSummaryInput) {
+                    bookingSummaryInput.value = sel.bookingSummary || (routeName ? `${routeName} (${sel.flightNumber || ''})` : '');
+                }
+                if (totalPriceInput && sel.price) totalPriceInput.value = sel.price;
+
+                // Hide server-side missing-flight error if we have a selection
+                const alert = document.querySelector('.alert-danger');
+                if (alert && alert.textContent.includes('Missing flight or seat selection')) {
+                    alert.style.display = 'none';
+                }
+
+                // Update the summary card to show selected flight details client-side
+                const flightType = sel.kind === 'connecting' || (sel.numStops && Number(sel.numStops) > 0) ? 'Connecting' : 'Direct';
+                const aircraft = sel.aircraft || sel.aircraftType || sel.plane || sel.airline || 'N/A';
+                const statusText = sel.status || 'Scheduled';
+                const bookingSummaryText = sel.bookingSummary || (routeName ? `${routeName} (${sel.flightNumber || ''})` : '');
+                const summary = document.querySelector('.summary-list');
+                // debug log to help diagnose missing data (can remove later)
+                try { console.debug('[booking.confirm] sel keys:', Object.keys(sel || {}), 'depAirport:', depAirport, 'arrAirport:', arrAirport, 'depTime:', depTime, 'arrTime:', arrTime); } catch (e) {}
+                if (summary) {
+                    summary.innerHTML = `
+                        <div><span>Airline</span><strong>${sel.airline || sel.airlineName || '-'}</strong></div>
+                        <div><span>Flight number</span><strong>${sel.flightNumber || '-'}</strong></div>
+                        <div><span>Departure airport</span><strong>${depAirport || '-'}</strong></div>
+                        <div><span>Arrival airport</span><strong>${arrAirport || '-'}</strong></div>
+                        <div><span>Departure time</span><strong>${depTime || '-'}</strong></div>
+                        <div><span>Arrival time</span><strong>${arrTime || '-'}</strong></div>
+                        <div><span>Duration</span><strong>${sel.durationLabel || sel.duration || '-'}</strong></div>
+                        <div><span>Flight type</span><strong>${flightType}</strong></div>
+                        <div><span>Aircraft</span><strong>${aircraft}</strong></div>
+                        <div><span>Status</span><strong>${statusText}</strong></div>
+                        <div><span>Cabin / travel class</span><strong>${sel.travelClass || 'Economy'}</strong></div>
+                        <div><span>Booking summary</span><strong>${bookingSummaryText}</strong></div>
+                        <div><span>Total price</span><strong>$<span>${sel.price ? Number(sel.price).toFixed(2) : '0.00'}</span></strong></div>
+                    `;
+                }
+
+                const tripRouteEl = document.getElementById('tripRoute');
+                const tripFlightEl = document.getElementById('tripFlight');
+                const tripClassEl = document.getElementById('tripClass');
+                if (tripRouteEl) {
+                    tripRouteEl.textContent = bookingSummaryInput && bookingSummaryInput.value ? bookingSummaryInput.value : routeName || 'Route';
+                }
+                if (tripFlightEl) {
+                    tripFlightEl.textContent = sel.flightNumber || (sel.firstFlightNumber && sel.secondFlightNumber ? `${sel.firstFlightNumber} / ${sel.secondFlightNumber}` : 'Flight');
+                }
+                if (tripClassEl) {
+                    tripClassEl.textContent = sel.travelClass || 'Economy';
+                }
+
+                const reviewRouteEl = document.getElementById('reviewRoute');
+                const reviewFlightAirlineEl = document.getElementById('reviewFlightAirline');
+                const reviewFlightPriceEl = document.getElementById('reviewFlightPrice');
+                const reviewSeatEl = document.getElementById('reviewSeat');
+                const reviewFlightsEl = document.getElementById('reviewFlights');
+                const reviewLayoverEl = document.getElementById('reviewLayover');
+                if (reviewRouteEl) {
+                    reviewRouteEl.textContent = routeName || 'Route';
+                }
+                if (reviewFlightAirlineEl) {
+                    reviewFlightAirlineEl.textContent = sel.airline || sel.airlineName || '-';
+                }
+                if (reviewFlightPriceEl) {
+                    reviewFlightPriceEl.textContent = sel.price ? Number(sel.price).toFixed(2) : '0.00';
+                }
+                if (reviewSeatEl) {
+                    const bookingForm = document.getElementById('bookingFlowForm');
+                    reviewSeatEl.textContent = bookingForm?.dataset.currentSeatLabel || 'Seat';
+                }
+                if (reviewFlightsEl && sel.firstFlightNumber && sel.secondFlightNumber) {
+                    reviewFlightsEl.textContent = `${sel.firstFlightNumber} / ${sel.secondFlightNumber}`;
+                }
+                if (reviewLayoverEl && sel.layoverMinutes) {
+                    reviewLayoverEl.textContent = `${sel.layoverMinutes} minutes`;
+                }
+
+            } catch (e) { console.warn('booking confirm script error', e); }
+        });
+        </script>
+            <div class="booking-step-panel active" data-step-panel="1">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="summary-card booking-summary-card mb-4">
+                            <h5 class="fw-bold mb-3">Selected flight details</h5>
+                            <div class="summary-list">
+                                <div th:if="${flight != null}"><span>Airline</span><strong th:text="${flight.airline.name}">Airline</strong></div>
+                                <div th:if="${flight != null}"><span>Flight number</span><strong th:text="${flight.flightNumber}">Flight</strong></div>
+                                <div th:if="${flight != null}"><span>Departure</span><strong th:text="${flight.departureAirport.city}">Departure</strong></div>
+                                <div th:if="${flight != null}"><span>Arrival</span><strong th:text="${flight.arrivalAirport.city}">Arrival</strong></div>
+                                <div th:if="${flight != null}"><span>Departure time</span><strong th:text="${#temporals.format(flight.departureTime, 'HH:mm')}">00:00</strong></div>
+                                <div th:if="${flight != null}"><span>Arrival time</span><strong th:text="${#temporals.format(flight.arrivalTime, 'HH:mm')}">00:00</strong></div>
+                                <div th:if="${flight != null}"><span>Duration</span><strong th:text="${flight.durationLabel != null ? flight.durationLabel : ''}">Duration</strong></div>
+                                <div th:if="${flight != null}"><span>Flight type</span><strong>Direct</strong></div>
+                                <div th:if="${connecting}"><span>Airline(s)</span><strong th:text="${firstFlight.airline.name + ' / ' + secondFlight.airline.name}">Airlines</strong></div>
+                                <div th:if="${connecting}"><span>Flight number(s)</span><strong th:text="${firstFlight.flightNumber + ' / ' + secondFlight.flightNumber}">Flights</strong></div>
+                                <div th:if="${connecting}"><span>Departure</span><strong th:text="${firstFlight.departureAirport.city}">Departure</strong></div>
+                                <div th:if="${connecting}"><span>Arrival</span><strong th:text="${secondFlight.arrivalAirport.city}">Arrival</strong></div>
+                                <div th:if="${connecting}"><span>Departure time</span><strong th:text="${#temporals.format(firstFlight.departureTime, 'HH:mm')}">00:00</strong></div>
+                                <div th:if="${connecting}"><span>Arrival time</span><strong th:text="${#temporals.format(secondFlight.arrivalTime, 'HH:mm')}">00:00</strong></div>
+                                <div th:if="${connecting}"><span>Duration</span><strong th:text="${firstFlight.durationLabel + ' + ' + secondFlight.durationLabel}">Duration</strong></div>
+                                <div><span>Travel class</span><strong th:text="${travelClass}">Economy</strong></div>
+                                <div><span>Booking summary</span><strong th:text="${bookingSummary}">Booking summary</strong></div>
+                                <div><span>Total price</span><strong>$<span th:text="${#numbers.formatDecimal(totalPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Title</label>
+                        <select class="form-select" name="title" autocomplete="off" required>
+                            <option value="">Select</option>
+                            <option th:selected="${title == 'Mr'}" value="Mr">Mr</option>
+                            <option th:selected="${title == 'Mrs'}" value="Mrs">Mrs</option>
+                            <option th:selected="${title == 'Ms'}" value="Ms">Ms</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">First name</label>
+                        <input class="form-control" name="firstName" th:value="${firstName}" autocomplete="off" required>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Last name</label>
+                        <input class="form-control" name="lastName" th:value="${lastName}" autocomplete="off" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Date of birth</label>
+                        <input class="form-control" type="date" name="dateOfBirth" th:value="${dateOfBirth}" autocomplete="off">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Passport number</label>
+                        <input class="form-control" name="passportNumber" th:value="${passportNumber}" autocomplete="off" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Nationality</label>
+                        <input class="form-control" name="nationality" th:value="${nationality}" autocomplete="off" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Email</label>
+                        <input class="form-control" type="email" name="email" th:value="${email}" autocomplete="off" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Phone</label>
+                        <input class="form-control" name="phone" th:value="${phone}" autocomplete="off" required>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="button" class="btn btn-sky-gold step-next">Continue to review</button>
+                </div>
+            </div>
+
+            <div class="booking-step-panel d-none" data-step-panel="2">
+                <div class="review-grid">
+                    <div class="review-card">
+                        <h5 class="fw-bold">Passenger</h5>
+                        <p class="mb-1"><strong>Name:</strong> <span id="reviewName">-</span></p>
+                        <p class="mb-1"><strong>DOB:</strong> <span id="reviewDob">-</span></p>
+                        <p class="mb-1"><strong>Passport:</strong> <span id="reviewPassport">-</span></p>
+                        <p class="mb-1"><strong>Nationality:</strong> <span id="reviewNationality">-</span></p>
+                        <p class="mb-1"><strong>Email:</strong> <span id="reviewEmail">-</span></p>
+                        <p class="mb-0"><strong>Phone:</strong> <span id="reviewPhone">-</span></p>
+                    </div>
+                    <div class="review-card">
+                        <h5 class="fw-bold">Payment information</h5>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Cardholder name</label>
+                                <input class="form-control" type="text" name="cardholderName" placeholder="Name on card" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Card number</label>
+                                <input class="form-control" type="text" name="cardNumber" placeholder="1234 5678 9012 3456" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Expiry date</label>
+                                <input class="form-control" type="text" name="cardExpiry" placeholder="MM/YY" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">CVV</label>
+                                <input class="form-control" type="text" name="cardCvv" placeholder="123" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="review-card">
+                        <h5 class="fw-bold">Flight</h5>
+                        <div th:if="${flight != null}">
+                            <p class="mb-1"><strong>Route:</strong> <span id="reviewRoute" th:text="${flight.departureAirport.city + ' → ' + flight.arrivalAirport.city}">Route</span></p>
+                            <p class="mb-1"><strong>Airline:</strong> <span id="reviewFlightAirline" th:text="${flight.airline.name}">Airline</span></p>
+                            <p class="mb-0"><strong>Price:</strong> $<span id="reviewFlightPrice" th:text="${#numbers.formatDecimal(totalPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></p>
+                        </div>
+                        <div th:if="${connecting}">
+                            <p class="mb-1"><strong>Route:</strong> <span id="reviewRoute" th:text="${firstFlight.departureAirport.city + ' → ' + secondFlight.arrivalAirport.city}">Route</span></p>
+                            <p class="mb-1"><strong>Flights:</strong> <span id="reviewFlights" th:text="${firstFlight.flightNumber + ' / ' + secondFlight.flightNumber}">Flights</span></p>
+                            <p class="mb-1"><strong>Layover:</strong> <span id="reviewLayover" th:text="${layoverMinutes + ' minutes'}">Layover</span></p>
+                            <p class="mb-0"><strong>Price:</strong> $<span id="reviewFlightPrice" th:text="${#numbers.formatDecimal(totalPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn btn-outline-secondary step-prev">Back</button>
+                    <button type="submit" class="btn btn-warning fw-semibold">Confirm booking</button>
+                </div>
+            </div>
+
+            <div class="booking-step-panel d-none" data-step-panel="3">
+                <div class="confirmation-panel text-center">
+                    <div class="confirmation-icon mx-auto mb-3"><i class="bi bi-check2-circle"></i></div>
+                    <h2 class="fw-bold mb-2" style="color: var(--sky-primary);">Booking Confirmed – Congratulations!</h2>
+                    <h4 class="fw-semibold mb-3" style="color: var(--sky-accent);">Your reservation is complete.</h4>
+                    <p class="text-secondary mb-4">Your booking has been successfully confirmed. Your confirmation summary is ready below.</p>
+
+                    <div th:if="${booking != null}" class="confirmation-summary mx-auto mb-4">
+                        <div class="summary-line"><span>Reference</span><strong th:text="${booking.bookingReference}">BK12345678</strong></div>
+                        <div class="summary-line"><span>Status</span><strong th:text="${booking.status}">CONFIRMED</strong></div>
+                        <div class="summary-line"><span>Total</span><strong>$<span th:text="${#numbers.formatDecimal(booking.totalPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong></div>
+                        <div class="summary-line" th:if="${confirmationRecipient != null}"><span>Confirmation sent to</span><strong th:text="${confirmationRecipient}">email@example.com</strong></div>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                        <button type="button" class="btn btn-sky-gold" id="downloadPdfBtn"><i class="bi bi-file-earmark-pdf me-2"></i>Download PDF</button>
+                        <a class="btn btn-sky-navy" th:href="@{/booking/checkin}">Go to Check-In</a>
+                        <a class="btn btn-outline-secondary" th:href="@{/search}">Book another flight</a>
+                    </div>
+                    <p class="text-muted small mt-2"><i class="bi bi-info-circle me-1"></i> A confirmation email has been sent to your inbox. You can select your seat after check-in from My Trips.</p>
+                </div>
+            </div>
+        </form>
+    </div>
+    <script th:src="@{/js/jspdf.umd.min.js}"></script>
+    <script th:src="@{/js/booking-flow.js}"></script>
+</section>
+</th:block>

@@ -1,0 +1,208 @@
+@startuml FlyNova_ER_Diagram
+
+!define table(x) class x << (T,#1a237e) >>
+!define pk(x) <u><b><color:#d32f2f>x</color></b></u>
+!define fk(x) <color:#1565c0>x</color>
+!define uk(x) <u><color:#388e3c>x</color></u>
+
+skinparam backgroundColor #F5F5F5
+skinparam handwritten false
+
+skinparam class {
+    BackgroundColor #E8EAF6
+    BorderColor #1a237e
+    ArrowColor #1a237e
+    ArrowFontColor #1a237e
+    ArrowFontSize 11
+    FontColor #212121
+    FontSize 12
+    AttributeFontSize 11
+    AttributeFontColor #333333
+    HeaderBackgroundColor #1a237e
+    HeaderFontColor #FFFFFF
+    HeaderFontSize 13
+    HeaderFontStyle bold
+    StereotypeFontColor #FFFFFF
+    StereotypeFontSize 10
+}
+
+title Entity Relationship Diagram — FlyNova Database\n<size:11><i>Figure 5: FlyNova Database Schema with 9 Tables</i></size>
+
+' ═══════════════════════════════════════════════════════════
+' TOP ROW: AIRPORT, AIRLINE, USER (spread horizontally)
+' ═══════════════════════════════════════════════════════════
+
+table(AIRPORT) {
+    pk(id): int
+    uk(code): string
+    name: string
+    city: string
+    country: string
+}
+
+table(AIRLINE) {
+    pk(id): int
+    name: string
+    uk(code): string
+    logo_url: string
+}
+
+table(USER) {
+    pk(id): int
+    name: string
+    uk(email): string
+    password: string
+    role: string
+    createdAt: datetime
+}
+
+' ═══════════════════════════════════════════════════════════
+' MIDDLE: FLIGHT (center, connected from top row)
+' ═══════════════════════════════════════════════════════════
+
+table(FLIGHT) {
+    pk(id): int
+    flightNumber: string
+    fk(airline_id): int
+    fk(departure_airport_id): int
+    fk(arrival_airport_id): int
+    departureTime: datetime
+    arrivalTime: datetime
+    price: decimal
+    availableSeats: int
+    totalSeats: int
+    aircraftType: string
+    status: string
+}
+
+' ═══════════════════════════════════════════════════════════
+' BOTTOM LEFT: SEAT (connected from FLIGHT)
+' ═══════════════════════════════════════════════════════════
+
+table(SEAT) {
+    pk(id): int
+    fk(flight_id): int
+    seatNumber: string
+    seatRow: int
+    seatColumn: string
+    seatClass: string
+    isAvailable: boolean
+}
+
+' ═══════════════════════════════════════════════════════════
+' MIDDLE RIGHT: BOOKING (connected from USER)
+' ═══════════════════════════════════════════════════════════
+
+table(BOOKING) {
+    pk(id): int
+    fk(user_id): int
+    uk(bookingReference): string
+    totalPrice: decimal
+    status: string
+    bookedAt: datetime
+}
+
+' ═══════════════════════════════════════════════════════════
+' BOTTOM ROW: PASSENGER, BOOKING_FLIGHT, SEAT_RESERVATION
+' ═══════════════════════════════════════════════════════════
+
+table(PASSENGER) {
+    pk(id): int
+    fk(booking_id): int
+    title: string
+    first_name: string
+    last_name: string
+    date_of_birth: date
+    passport_number: string
+    nationality: string
+    email: string
+    phone: string
+}
+
+table(BOOKING_FLIGHT) {
+    pk(id): int
+    fk(booking_id): int
+    fk(flight_id): int
+    flightOrder: int
+}
+
+table(SEAT_RESERVATION) {
+    pk(id): int
+    fk(seat_id): int
+    fk(booking_id): int
+    fk(user_id): int
+    reservedAt: datetime
+}
+
+' ═══════════════════════════════════════════════════════════
+' HIDDEN LAYOUT CONSTRAINTS (for positioning)
+' ═══════════════════════════════════════════════════════════
+
+AIRPORT -[hidden]right-> AIRLINE
+AIRLINE -[hidden]right-> USER
+
+AIRPORT -[hidden]down-> FLIGHT
+AIRLINE -[hidden]down-> FLIGHT
+USER -[hidden]down-> BOOKING
+
+FLIGHT -[hidden]down-> SEAT
+FLIGHT -[hidden]down-> BOOKING_FLIGHT
+
+SEAT -[hidden]right-> PASSENGER
+PASSENGER -[hidden]right-> BOOKING_FLIGHT
+BOOKING_FLIGHT -[hidden]right-> SEAT_RESERVATION
+
+BOOKING -[hidden]down-> PASSENGER
+BOOKING -[hidden]down-> SEAT_RESERVATION
+
+' ═══════════════════════════════════════════════════════════
+' RELATIONSHIPS (Crow's Foot Notation Style)
+' ═══════════════════════════════════════════════════════════
+
+' AIRLINE → FLIGHT (1:N)
+AIRLINE "1" --{ "N" FLIGHT : airline_id
+
+' AIRPORT → FLIGHT (Departure) (1:N)
+AIRPORT "1" --{ "N" FLIGHT : departure_airport_id
+
+' AIRPORT → FLIGHT (Arrival) (1:N)
+AIRPORT "1" --{ "N" FLIGHT : arrival_airport_id
+
+' FLIGHT → SEAT (1:N)
+FLIGHT "1" --{ "N" SEAT : flight_id
+
+' USER → BOOKING (1:N)
+USER "1" --{ "N" BOOKING : user_id
+
+' BOOKING → PASSENGER (1:1)
+BOOKING "1" -- "1" PASSENGER : booking_id
+
+' BOOKING → BOOKING_FLIGHT (1:N)
+BOOKING "1" --{ "N" BOOKING_FLIGHT : booking_id
+
+' FLIGHT → BOOKING_FLIGHT (1:N)
+FLIGHT "1" --{ "N" BOOKING_FLIGHT : flight_id
+
+' BOOKING → SEAT_RESERVATION (1:N)
+BOOKING "1" --{ "N" SEAT_RESERVATION : booking_id
+
+' SEAT → SEAT_RESERVATION (1:N)
+SEAT "1" --{ "N" SEAT_RESERVATION : seat_id
+
+' USER → SEAT_RESERVATION (1:N)
+USER "1" --{ "N" SEAT_RESERVATION : user_id
+
+' ═══════════════════════════════════════════════════════════
+' LEGEND
+' ═══════════════════════════════════════════════════════════
+
+legend right
+    |= Key |= Meaning |
+    | <color:#d32f2f><b>PK</b></color> | Primary Key |
+    | <color:#1565c0><b>FK</b></color> | Foreign Key |
+    | <color:#388e3c><b>UK</b></color> | Unique Key |
+    | <b>1</b> | One |
+    | <b>N</b> | Many |
+endlegend
+
+@enduml

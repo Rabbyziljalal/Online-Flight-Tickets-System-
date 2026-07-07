@@ -1,0 +1,149 @@
+<th:block th:replace="layout/base :: layout(~{::section}, 'FlyNova.com | Check-in')" xmlns:th="http://www.thymeleaf.org">
+<section class="container py-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Online Check-in</h1>
+            <p class="text-muted mb-0">Search a booking with your reference and last name, or manage your trips if you're signed in.</p>
+        </div>
+        <a class="btn btn-sky-gold px-4" th:href="@{/search}">Book New Flight</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success border-0">Booking completed successfully.</div>
+    <div th:if="${checkedIn}" class="alert alert-info border-0">You are now checked in.</div>
+    <div th:if="${authMessage}" class="alert alert-warning border-0" th:text="${authMessage}">Please sign in to access online check-in.</div>
+    <div th:if="${searchError}" class="alert alert-danger border-0" th:text="${searchError}">No booking matched that reference and last name.</div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4 p-lg-5">
+                    <p class="badge rounded-pill text-bg-light text-primary mb-3">Guest Check-in</p>
+                    <h2 class="h4 fw-bold mb-2">Find your booking</h2>
+                    <p class="text-muted mb-4">Enter your Booking Reference / PNR and Last Name to retrieve the trip and continue check-in.</p>
+
+                    <form th:action="@{/booking/checkin/search}" method="post" class="vstack gap-3">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <div>
+                            <label class="form-label fw-semibold" for="bookingReference">Booking Reference / PNR</label>
+                            <input id="bookingReference" name="bookingReference" class="form-control form-control-lg" type="text" placeholder="e.g. BK1234ABCD" th:value="${bookingReference}" required>
+                        </div>
+                        <div>
+                            <label class="form-label fw-semibold" for="lastName">Last Name</label>
+                            <input id="lastName" name="lastName" class="form-control form-control-lg" type="text" placeholder="Passenger last name" th:value="${lastName}" required>
+                        </div>
+                        <button type="submit" class="btn btn-sky-gold btn-lg">Search Booking</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div th:if="${searchBooking != null}" class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div>
+                            <p class="badge rounded-pill text-bg-light text-primary mb-2">Booking Found</p>
+                            <h2 class="h4 fw-bold mb-1" th:text="${searchBooking.bookingReference}">BK12345</h2>
+                            <p class="text-muted mb-0" th:text="${searchBooking.passenger != null ? searchBooking.passenger.fullName : 'Traveler'}">Traveler</p>
+                        </div>
+                        <span class="badge rounded-pill" th:text="${searchBooking.status}">CONFIRMED</span>
+                    </div>
+
+                    <div class="row g-3 mb-4" th:if="${!#lists.isEmpty(searchBooking.bookingFlights)}" th:with="mainFlight=${searchBooking.bookingFlights[0].flight}">
+                        <div class="col-md-4"><div class="p-3 rounded-3 bg-light h-100"><div class="small text-muted">Flight</div><div class="fw-semibold" th:text="${mainFlight.flightNumber}">FN101</div></div></div>
+                        <div class="col-md-4"><div class="p-3 rounded-3 bg-light h-100"><div class="small text-muted">Route</div><div class="fw-semibold" th:text="${mainFlight.departureAirport.city + ' → ' + mainFlight.arrivalAirport.city}">Route</div></div></div>
+                        <div class="col-md-4"><div class="p-3 rounded-3 bg-light h-100"><div class="small text-muted">Seat</div><div class="fw-semibold" th:text="${#lists.isEmpty(searchBooking.seatReservations) ? 'AUTO' : searchBooking.seatReservations[0].seat.seatNumber}">12A</div></div></div>
+                    </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <form th:if="${searchBooking.status != 'CHECKED_IN'}" th:action="@{/booking/checkin/details}" method="get" class="m-0">
+                                <input type="hidden" name="bookingReference" th:value="${searchBooking.bookingReference}">
+                                <input type="hidden" name="lastName" th:value="${searchBooking.passenger != null ? searchBooking.passenger.lastName : lastName}">
+                                <button type="submit" class="btn btn-sky-navy">Check In Now</button>
+                            </form>
+                            <a th:if="${searchBooking.status == 'CHECKED_IN'}" th:href="@{/my-trips}" class="btn btn-sky-navy">Go to My Trips</a>
+                            <button type="button" class="btn btn-outline-secondary" th:if="${searchBooking.status == 'CHECKED_IN'}" disabled>Already Checked In</button>
+                        </div>
+                </div>
+            </div>
+
+            <div th:if="${signedIn}" class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-lg-5">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-2 mb-4">
+                        <div>
+                            <p class="badge rounded-pill text-bg-light text-primary mb-2">Signed In</p>
+                            <h2 class="h4 fw-bold mb-1">Your bookings</h2>
+                            <p class="text-muted mb-0" th:text="${currentUserName != null ? 'Welcome back, ' + currentUserName + '.' : 'Manage your trips and boarding passes.'}">Manage your trips and boarding passes.</p>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(bookings)}" class="empty-state-card text-center py-4">
+                        <i class="bi bi-ticket-perforated fs-1 text-primary"></i>
+                        <h3 class="h5 fw-bold mt-3">No boarding passes yet</h3>
+                        <p class="text-muted mb-0">Your upcoming bookings will appear here.</p>
+                    </div>
+
+                    <div class="vstack gap-4" th:if="${!#lists.isEmpty(bookings)}">
+                        <article class="boarding-ticket" th:each="booking : ${bookings}" th:if="${!#lists.isEmpty(booking.bookingFlights)}" th:with="mainFlight=${booking.bookingFlights[0].flight},depCity=${mainFlight.departureAirport.city},arrCity=${mainFlight.arrivalAirport.city},depCode=${#strings.toUpperCase(#strings.substring(depCity, 0, T(java.lang.Math).min(3, depCity.length())))},arrCode=${#strings.toUpperCase(#strings.substring(arrCity, 0, T(java.lang.Math).min(3, arrCity.length())))}">
+                            <div class="ticket-main row g-0">
+                                <div class="col-lg-7 p-4 p-lg-5">
+                                    <div class="d-flex align-items-center justify-content-between mb-4">
+                                        <span class="badge rounded-pill text-bg-light border" th:text="${booking.status}">CONFIRMED</span>
+                                        <span class="small text-muted" th:text="${booking.bookingReference}">SK12345</span>
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-between route-row">
+                                        <div>
+                                            <div class="route-code" th:text="${depCode}">NYC</div>
+                                            <div class="small text-muted" th:text="${depCity}">New York</div>
+                                        </div>
+                                        <div class="text-center px-3">
+                                            <i class="bi bi-airplane fs-4 text-primary"></i>
+                                            <div class="small text-muted" th:text="${mainFlight.airline.name}">FlyNova</div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="route-code" th:text="${arrCode}">LAX</div>
+                                            <div class="small text-muted" th:text="${arrCity}">Los Angeles</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-5 ticket-side p-4 p-lg-5">
+                                    <div class="ticket-divider"><i class="bi bi-airplane-fill"></i></div>
+                                    <div class="ticket-fields">
+                                        <div><span>Passenger</span><strong th:text="${booking.user.name}">Traveler</strong></div>
+                                        <div><span>Flight</span><strong th:text="${mainFlight.flightNumber}">SK201</strong></div>
+                                        <div><span>Seat</span><strong th:text="${#lists.isEmpty(booking.seatReservations) ? 'AUTO' : booking.seatReservations[0].seat.seatNumber}">12A</strong></div>
+                                        <div><span>Date</span><strong th:text="${#temporals.format(mainFlight.departureTime, 'dd MMM yyyy')}">12 May 2026</strong></div>
+                                        <div><span>Gate</span><strong th:text="${booking.boardingGate}">G8</strong></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ticket-bottom p-4">
+                                <div class="barcode-sim" aria-hidden="true"></div>
+                                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
+                                        <form th:if="${booking.status != 'CHECKED_IN'}" th:action="@{/booking/checkin/details}" method="get" class="m-0">
+                                            <input type="hidden" name="bookingReference" th:value="${booking.bookingReference}">
+                                            <input type="hidden" name="lastName" th:value="${booking.passenger != null ? booking.passenger.lastName : ''}">
+                                            <button type="submit" class="btn btn-sky-navy">Check In Now</button>
+                                        </form>
+                                        <a th:if="${booking.status == 'CHECKED_IN'}" th:href="@{/my-trips}" class="btn btn-sky-navy">Go to My Trips</a>
+                                        <button type="button" class="btn btn-sky-gold">Download Boarding Pass</button>
+                                    </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${!signedIn and searchBooking == null}" class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-lg-5 text-center text-muted">
+                    <i class="bi bi-info-circle fs-1 text-primary"></i>
+                    <h3 class="h5 fw-bold mt-3">No booking loaded yet</h3>
+                    <p class="mb-0">Use the search form to retrieve your booking and continue check-in.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</th:block>

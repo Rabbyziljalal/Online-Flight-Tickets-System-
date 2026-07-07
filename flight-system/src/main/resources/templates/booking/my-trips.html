@@ -1,0 +1,113 @@
+<th:block th:replace="layout/base :: layout(~{::section}, 'FlyNova.com | My Trips')" xmlns:th="http://www.thymeleaf.org">
+<section class="container py-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <h1 class="h2 fw-bold mb-1">My Trips</h1>
+            <p class="text-muted mb-0">View your bookings and manage seat selections after check-in.</p>
+        </div>
+        <a class="btn btn-sky-gold px-4" th:href="@{/search}">Book New Flight</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success border-0" th:text="${success}">Success</div>
+    <div th:if="${error}" class="alert alert-danger border-0" th:text="${error}">Error</div>
+
+    <div th:if="${#lists.isEmpty(bookings)}" class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-ticket-perforated fs-1 text-primary"></i>
+            <h3 class="h5 fw-bold mt-3">No trips yet</h3>
+            <p class="text-muted mb-0">Your bookings will appear here after you complete a reservation.</p>
+            <a class="btn btn-sky-navy mt-3" th:href="@{/search}">Search Flights</a>
+        </div>
+    </div>
+
+    <div class="vstack gap-4" th:if="${!#lists.isEmpty(bookings)}">
+        <article class="boarding-ticket" th:each="booking : ${bookings}" th:with="mainFlight=${booking.bookingFlights != null and !#lists.isEmpty(booking.bookingFlights) ? booking.bookingFlights[0].flight : null},depCity=${mainFlight != null and mainFlight.departureAirport != null ? mainFlight.departureAirport.city : 'N/A'},arrCity=${mainFlight != null and mainFlight.arrivalAirport != null ? mainFlight.arrivalAirport.city : 'N/A'},depCode=${#strings.toUpperCase(#strings.substring(depCity, 0, T(java.lang.Math).min(3, depCity.length())))},arrCode=${#strings.toUpperCase(#strings.substring(arrCity, 0, T(java.lang.Math).min(3, arrCity.length())))}">
+            <div class="ticket-main row g-0">
+                <div class="col-lg-7 p-4 p-lg-5">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <span class="badge rounded-pill text-bg-light border" th:text="${booking.status}">CONFIRMED</span>
+                        <span class="small text-muted" th:text="${booking.bookingReference}">SK12345</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between route-row">
+                        <div>
+                            <div class="route-code" th:text="${depCode}">NYC</div>
+                            <div class="small text-muted" th:text="${depCity}">New York</div>
+                        </div>
+                        <div class="text-center px-3">
+                            <i class="bi bi-airplane fs-4 text-primary"></i>
+                            <div class="small text-muted" th:text="${mainFlight != null and mainFlight.airline != null ? mainFlight.airline.name : 'FlyNova'}">FlyNova</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="route-code" th:text="${arrCode}">LAX</div>
+                            <div class="small text-muted" th:text="${arrCity}">Los Angeles</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5 ticket-side p-4 p-lg-5">
+                    <div class="ticket-divider"><i class="bi bi-airplane-fill"></i></div>
+                    <div class="ticket-fields">
+                        <div><span>Passenger</span><strong th:text="${booking.user != null ? booking.user.name : 'Traveler'}">Traveler</strong></div>
+                        <div><span>Flight</span><strong th:text="${mainFlight != null ? mainFlight.flightNumber : 'N/A'}">SK201</strong></div>
+                        <div><span>Seat</span><strong th:text="${booking.seatReservations != null and !#lists.isEmpty(booking.seatReservations) and booking.seatReservations[0].seat != null ? booking.seatReservations[0].seat.seatNumber : 'Not selected'}">12A</strong></div>
+                        <div><span>Date</span><strong th:text="${mainFlight != null ? #temporals.format(mainFlight.departureTime, 'dd MMM yyyy') : 'N/A'}">12 May 2026</strong></div>
+                        <div><span>Gate</span><strong th:text="${booking.boardingGate}">G8</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticket-bottom p-4">
+                <div class="barcode-sim" aria-hidden="true"></div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mt-3">
+                    <div class="seat-status-section">
+                        <span th:if="${booking.status != null and booking.status == 'CHECKED_IN'}" class="badge bg-success-subtle text-success-emphasis rounded-pill px-3 py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i> Checked In
+                        </span>
+                        <span th:if="${booking.status != null and booking.status == 'CONFIRMED'}" class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-3 py-2">
+                            <i class="bi bi-clock-fill me-1"></i> Confirmed
+                        </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-2 mt-sm-0">
+                        <a th:href="@{/my-trips/seat/{id}(id=${booking.id})}" class="btn btn-sky-navy">
+                            <i class="bi bi-layers me-1"></i>
+                            <span th:if="${booking.seatReservations != null and !#lists.isEmpty(booking.seatReservations) and booking.seatReservations[0].seat != null}">Change Seat</span>
+                            <span th:if="${booking.seatReservations == null or #lists.isEmpty(booking.seatReservations) or booking.seatReservations[0].seat == null}">Select Seat</span>
+                        </a>
+                        <a th:href="@{/my-trips/boarding-pass/{id}(id=${booking.id})}" class="btn btn-outline-success" th:if="${booking.seatReservations != null and !#lists.isEmpty(booking.seatReservations) and booking.seatReservations[0].seat != null}">
+                            <i class="bi bi-download me-1"></i> Download Boarding Pass
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Seat Selection Section -->
+                <div th:if="${booking.status != null and booking.status == 'CHECKED_IN'}" class="seat-section mt-3 pt-3 border-top">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-chair text-primary fs-5"></i>
+                                <div>
+                                    <div class="small text-muted">Seat Assignment</div>
+                                    <strong th:if="${booking.seatReservations != null and !#lists.isEmpty(booking.seatReservations) and booking.seatReservations[0].seat != null}"
+                                           class="text-success"
+                                           th:text="${booking.seatReservations[0].seat.seatNumber}">12A</strong>
+                                    <strong th:if="${booking.seatReservations == null or #lists.isEmpty(booking.seatReservations) or booking.seatReservations[0].seat == null}"
+                                           class="text-muted">No seat selected</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                            <a th:href="@{/my-trips/seat/{id}(id=${booking.id})}"
+                               class="btn btn-sky-gold"
+                               th:classappend="${booking.seatReservations != null and !#lists.isEmpty(booking.seatReservations) and booking.seatReservations[0].seat != null} ? 'btn-outline' : ''">
+                                <i class="bi bi-layers me-1"></i>
+                                <span th:if="${booking.seatReservations != null and !#lists.isEmpty(booking.seatReservations) and booking.seatReservations[0].seat != null}">Change Seat</span>
+                                <span th:if="${booking.seatReservations == null or #lists.isEmpty(booking.seatReservations) or booking.seatReservations[0].seat == null}">Select Seat</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+</th:block>

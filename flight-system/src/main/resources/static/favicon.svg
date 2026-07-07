@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FlyNova.com">
+  <rect width="64" height="64" rx="16" fill="#1B2B5E"/>
+  <path d="M12 36L52 18" stroke="#E8A020" stroke-width="5" stroke-linecap="round"/>
+  <path d="M16 46L50 32" stroke="#E8A020" stroke-width="5" stroke-linecap="round"/>
+  <path d="M16 28L30 12L36 18L24 30" stroke="#F5F7FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

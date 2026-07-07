@@ -1,0 +1,253 @@
+@startuml FlyNova_UseCase_Diagram
+
+!define RECTANGLE class
+
+skinparam backgroundColor #FEFEFE
+skinparam handwritten false
+
+skinparam usecase {
+    BackgroundColor<<Passenger>> #E3F2FD
+    BorderColor<<Passenger>> #1565C0
+    BackgroundColor<<Admin>> #FCE4EC
+    BorderColor<<Admin>> #C62828
+    BackgroundColor<<System>> #E8F5E9
+    BorderColor<<System>> #2E7D32
+    ArrowColor #333333
+    ActorBorderColor #333333
+    ActorBackgroundColor #FFF9C4
+}
+
+skinparam actor {
+    BackgroundColor #FFF9C4
+    BorderColor #F57F17
+}
+
+skinparam rectangle {
+    BackgroundColor #FAFAFA
+    BorderColor #9E9E9E
+}
+
+title FlyNova Flight System - Use Case Diagram
+
+' ═══════════════════════════════════════════════════════════
+' ACTORS
+' ═══════════════════════════════════════════════════════════
+
+left to right direction
+
+actor "Passenger" as Passenger <<Human>> #FFF9C4
+actor "Admin" as Admin <<Human>> #FFCCBC
+actor "AI Assistant\n(BigModel)" as AI <<System>> #E1F5FE
+actor "Payment\nGateway" as Payment <<External>> #F3E5F5
+actor "AviationStack\nAPI" as Aviation <<External>> #E8F5E9
+
+' ═══════════════════════════════════════════════════════════
+' USE CASES - Passenger Domain
+' ═══════════════════════════════════════════════════════════
+
+rectangle "Passenger Management" as PassengerMgmt #E3F2FD {
+    usecase "Register Account" as UC_Register <<Passenger>>
+    usecase "Login / Logout" as UC_Login <<Passenger>>
+    usecase "View Profile" as UC_Profile <<Passenger>>
+}
+
+rectangle "Flight Search & Discovery" as FlightSearch #E3F2FD {
+    usecase "Search Flights" as UC_Search <<Passenger>>
+    usecase "Filter by Price / Time / Airline" as UC_Filter <<Passenger>>
+    usecase "View Direct Flights" as UC_Direct <<Passenger>>
+    usecase "View Connecting Flights" as UC_Connecting <<Passenger>>
+    usecase "View Flight Details" as UC_FlightDetails <<Passenger>>
+}
+
+rectangle "Booking & Reservation" as Booking #E3F2FD {
+    usecase "Book Flight" as UC_Book <<Passenger>>
+    usecase "Enter Passenger Details" as UC_PassengerDetails <<Passenger>>
+    usecase "Select Seat" as UC_SelectSeat <<Passenger>>
+    usecase "Make Payment" as UC_Payment <<Passenger>>
+    usecase "Receive Booking Confirmation" as UC_Confirm <<Passenger>>
+    usecase "Download PDF Ticket" as UC_DownloadTicket <<Passenger>>
+    usecase "Book Connecting Flights" as UC_BookConnecting <<Passenger>>
+}
+
+rectangle "Check-In & Boarding" as CheckIn #E3F2FD {
+    usecase "Online Check-In" as UC_CheckIn <<Passenger>>
+    usecase "Search Booking by Reference" as UC_SearchBooking <<Passenger>>
+    usecase "View Check-In Details" as UC_CheckInDetails <<Passenger>>
+    usecase "Download Boarding Pass (PDF)" as UC_BoardingPass <<Passenger>>
+}
+
+rectangle "Trip Management" as TripMgmt #E3F2FD {
+    usecase "View My Trips" as UC_MyTrips <<Passenger>>
+    usecase "Change Seat" as UC_ChangeSeat <<Passenger>>
+    usecase "View Booking History" as UC_BookingHistory <<Passenger>>
+}
+
+rectangle "AI Chatbot Support" as Chatbot #E3F2FD {
+    usecase "Chat with AI Assistant" as UC_Chat <<Passenger>>
+    usecase "Get Flight Search Help" as UC_ChatSearch <<Passenger>>
+    usecase "Get Booking Guidance" as UC_ChatBook <<Passenger>>
+    usecase "Get Check-In Help" as UC_ChatCheckIn <<Passenger>>
+    usecase "View My Bookings via Chat" as UC_ChatMyBookings <<Passenger>>
+    usecase "Clear Chat History" as UC_ClearChat <<Passenger>>
+}
+
+' ═══════════════════════════════════════════════════════════
+' USE CASES - Admin Domain
+' ═══════════════════════════════════════════════════════════
+
+rectangle "Admin Dashboard" as AdminDashboard #FCE4EC {
+    usecase "View Dashboard Statistics" as UC_Dashboard <<Admin>>
+    usecase "View Total Users / Bookings / Flights" as UC_Stats <<Admin>>
+}
+
+rectangle "User Management" as UserMgmt #FCE4EC {
+    usecase "View All Users" as UC_ViewUsers <<Admin>>
+    usecase "View User Details" as UC_UserDetail <<Admin>>
+    usecase "Update User Role" as UC_UpdateRole <<Admin>>
+    usecase "Delete User" as UC_DeleteUser <<Admin>>
+}
+
+rectangle "Booking Management" as BookingMgmt #FCE4EC {
+    usecase "View All Bookings" as UC_ViewBookings <<Admin>>
+    usecase "View Booking Details" as UC_BookingDetail <<Admin>>
+    usecase "Cancel Booking" as UC_CancelBooking <<Admin>>
+    usecase "Restore Booking" as UC_RestoreBooking <<Admin>>
+    usecase "Delete Booking" as UC_DeleteBooking <<Admin>>
+}
+
+rectangle "Flight Management" as FlightMgmt #FCE4EC {
+    usecase "View All Flights" as UC_ViewFlights <<Admin>>
+    usecase "View Flight Details" as UC_AdminFlightDetail <<Admin>>
+    usecase "Delete Flight" as UC_DeleteFlight <<Admin>>
+}
+
+' ═══════════════════════════════════════════════════════════
+' USE CASES - System Domain
+' ═══════════════════════════════════════════════════════════
+
+rectangle "System Services" as SystemServices #E8F5E9 {
+    usecase "Validate Payment" as UC_ValidatePayment <<System>>
+    usecase "Generate Booking Reference" as UC_GenRef <<System>>
+    usecase "Generate PDF Ticket" as UC_GenPDF <<System>>
+    usecase "Generate Boarding Pass PDF" as UC_GenBoarding <<System>>
+    usecase "Auto-Assign Seat" as UC_AutoSeat <<System>>
+    usecase "Fetch Live Flight Data" as UC_LiveData <<System>>
+    usecase "Send Confirmation Email" as UC_Email <<System>>
+}
+
+' ═══════════════════════════════════════════════════════════
+' ACTOR - USE CASE RELATIONSHIPS (Passenger)
+' ═══════════════════════════════════════════════════════════
+
+Passenger --> UC_Register
+Passenger --> UC_Login
+Passenger --> UC_Profile
+Passenger --> UC_Search
+Passenger --> UC_Filter
+Passenger --> UC_Direct
+Passenger --> UC_Connecting
+Passenger --> UC_FlightDetails
+Passenger --> UC_Book
+Passenger --> UC_PassengerDetails
+Passenger --> UC_SelectSeat
+Passenger --> UC_Payment
+Passenger --> UC_Confirm
+Passenger --> UC_DownloadTicket
+Passenger --> UC_BookConnecting
+Passenger --> UC_CheckIn
+Passenger --> UC_SearchBooking
+Passenger --> UC_CheckInDetails
+Passenger --> UC_BoardingPass
+Passenger --> UC_MyTrips
+Passenger --> UC_ChangeSeat
+Passenger --> UC_BookingHistory
+Passenger --> UC_Chat
+Passenger --> UC_ClearChat
+
+' ═══════════════════════════════════════════════════════════
+' ACTOR - USE CASE RELATIONSHIPS (Admin)
+' ═══════════════════════════════════════════════════════════
+
+Admin --> UC_Dashboard
+Admin --> UC_Stats
+Admin --> UC_ViewUsers
+Admin --> UC_UserDetail
+Admin --> UC_UpdateRole
+Admin --> UC_DeleteUser
+Admin --> UC_ViewBookings
+Admin --> UC_BookingDetail
+Admin --> UC_CancelBooking
+Admin --> UC_RestoreBooking
+Admin --> UC_DeleteBooking
+Admin --> UC_ViewFlights
+Admin --> UC_AdminFlightDetail
+Admin --> UC_DeleteFlight
+
+' ═══════════════════════════════════════════════════════════
+' ACTOR - USE CASE RELATIONSHIPS (External Systems)
+' ═══════════════════════════════════════════════════════════
+
+Payment --> UC_ValidatePayment
+AI --> UC_Chat
+Aviation --> UC_LiveData
+
+' ═══════════════════════════════════════════════════════════
+' INCLUDE RELATIONSHIPS
+' ═══════════════════════════════════════════════════════════
+
+UC_Book ..> UC_PassengerDetails : <<include>>
+UC_Book ..> UC_SelectSeat : <<include>>
+UC_Book ..> UC_Payment : <<include>>
+UC_Book ..> UC_GenRef : <<include>>
+UC_BookConnecting ..> UC_PassengerDetails : <<include>>
+UC_Payment ..> UC_ValidatePayment : <<include>>
+UC_Confirm ..> UC_GenPDF : <<include>>
+UC_Confirm ..> UC_Email : <<include>>
+UC_BoardingPass ..> UC_GenBoarding : <<include>>
+UC_CheckIn ..> UC_GenBoarding : <<include>>
+UC_CheckIn ..> UC_AutoSeat : <<include>>
+UC_Search ..> UC_LiveData : <<include>>
+
+' ═══════════════════════════════════════════════════════════
+' EXTEND RELATIONSHIPS
+' ═══════════════════════════════════════════════════════════
+
+UC_DownloadTicket ..> UC_Confirm : <<extend>>
+UC_ChangeSeat ..> UC_MyTrips : <<extend>>
+UC_BoardingPass ..> UC_CheckInDetails : <<extend>>
+UC_ChatSearch ..> UC_Chat : <<extend>>
+UC_ChatBook ..> UC_Chat : <<extend>>
+UC_ChatCheckIn ..> UC_Chat : <<extend>>
+UC_ChatMyBookings ..> UC_Chat : <<extend>>
+
+' ═══════════════════════════════════════════════════════════
+' GENERALIZATION RELATIONSHIPS
+' ═══════════════════════════════════════════════════════════
+
+UC_Direct --|> UC_Search
+UC_Connecting --|> UC_Search
+
+' ═══════════════════════════════════════════════════════════
+' CROSS-CUTTING RELATIONSHIPS (Admin views same data)
+' ═══════════════════════════════════════════════════════════
+
+UC_BookingDetail ..> UC_ViewBookings : <<include>>
+UC_UserDetail ..> UC_ViewUsers : <<include>>
+UC_AdminFlightDetail ..> UC_ViewFlights : <<include>>
+
+' ═══════════════════════════════════════════════════════════
+' LEGEND
+' ═══════════════════════════════════════════════════════════
+
+legend right
+    |= Color |= Meaning |
+    | <#E3F2FD> | Passenger Use Cases |
+    | <#FCE4EC> | Admin Use Cases |
+    | <#E8F5E9> | System Use Cases |
+    | <#FFF9C4> | Human Actor |
+    | <#E1F5FE> | System Actor |
+    | <#F3E5F5> | External Service |
+    | <#E8F5E9> | External API |
+endlegend
+
+@enduml

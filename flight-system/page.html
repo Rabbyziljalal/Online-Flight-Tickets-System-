@@ -1,0 +1,273 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FlyNova.com helps travelers search flights, manage bookings, choose seats, and get AI travel assistance.">
+    <meta name="theme-color" content="#1B2B5E">
+    <meta property="og:title" content="FlyNova.com | Sign In">
+    <meta property="og:description" content="FlyNova.com helps travelers search flights, manage bookings, choose seats, and get AI travel assistance.">
+    <meta property="og:type" content="website">
+    <meta name="_csrf" content="1946UIaXVd36TPbAxb-9WIzsmmRWVuPXaSDChGYGKDqMrfrwsr8DY-CgYeTXLcSj8JKJb-jat1wwNNv6URGg4lM0G1--mJjI">
+    <meta name="_csrf_header" content="X-CSRF-TOKEN">
+    <title>FlyNova.com | Sign In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="sky-app-bg">
+<nav class="navbar navbar-expand-lg navbar-dark sky-navbar sticky-top">
+    <div class="container py-2">
+        
+
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/login">
+            <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M8 34L56 18" stroke="#E8A020" stroke-width="5" stroke-linecap="round" />
+                <path d="M12 44L56 30" stroke="#E8A020" stroke-width="5" stroke-linecap="round" />
+                <path d="M14 28L30 10L36 16L22 30" stroke="#E8A020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="d-flex align-items-end gap-1 lh-1">
+                <span class="logo-flynova">FlyNova</span>
+                <span class="logo-domain">.com</span>
+            </span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#skyNav" aria-controls="skyNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="skyNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                
+                
+                
+                
+            </ul>
+
+            <div class="d-flex align-items-lg-center gap-2 ms-lg-3 mt-3 mt-lg-0">
+                
+
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-light btn-sm rounded-pill px-3" href="/login">Sign In</a>
+                    <a class="btn btn-sky-gold btn-sm rounded-pill px-3" href="/register">Register</a>
+                </div>
+
+                
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main>
+    <section class="sw-login-page">
+    <style>
+        .sw-login-page {
+            min-height: calc(100vh - 84px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+            background: linear-gradient(135deg, #0A1628 0%, #1B2B5E 50%, #0D1B3E 100%);
+        }
+
+        .sw-login-card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .sw-airplane-icon {
+            width: 60px;
+            height: 60px;
+            display: block;
+            margin: 0 auto 14px;
+        }
+
+        .sw-brand {
+            color: #ffffff;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 10px;
+        }
+
+        .sw-title {
+            color: #ffffff;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .sw-subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            text-align: center;
+            font-size: 14px;
+            margin: 6px 0 24px;
+        }
+
+        .sw-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .sw-field-wrap {
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .sw-field-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: #F5A623;
+            pointer-events: none;
+        }
+
+        .sw-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            padding: 14px 16px 14px 45px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sw-input::placeholder {
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .sw-input:focus {
+            border-color: rgba(245, 166, 35, 0.7);
+            box-shadow: 0 0 0 0.2rem rgba(245, 166, 35, 0.15);
+        }
+
+        .sw-btn {
+            width: 100%;
+            border: 0;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0A1628;
+            background: linear-gradient(135deg, #F5A623, #E8A020);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 8px;
+        }
+
+        .sw-btn:hover,
+        .sw-btn:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 166, 35, 0.4);
+        }
+
+        .sw-footnote {
+            margin: 18px 0 0;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 14px;
+        }
+
+        .sw-footnote a {
+            color: #F5A623;
+            font-weight: 700;
+            text-decoration: none;
+        }
+    </style>
+
+    <div class="sw-login-card">
+        <svg class="sw-airplane-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M8 34L56 18" stroke="#F5A623" stroke-width="5" stroke-linecap="round"/>
+            <path d="M12 44L56 30" stroke="#F5A623" stroke-width="5" stroke-linecap="round"/>
+            <path d="M14 28L30 10L36 16L22 30" stroke="#F5A623" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <h1 class="sw-brand">FlyNova.com</h1>
+        <h2 class="sw-title">Welcome Back</h2>
+        <p class="sw-subtitle">Sign in to continue</p>
+
+        
+        
+        
+        <div class="alert alert-warning border-0">Please log in to continue.</div>
+
+        <form action="/login" method="post" autocomplete="on"><input type="hidden" name="_csrf" value="1946UIaXVd36TPbAxb-9WIzsmmRWVuPXaSDChGYGKDqMrfrwsr8DY-CgYeTXLcSj8JKJb-jat1wwNNv6URGg4lM0G1--mJjI"/>
+            <input type="hidden" name="_csrf" value="1946UIaXVd36TPbAxb-9WIzsmmRWVuPXaSDChGYGKDqMrfrwsr8DY-CgYeTXLcSj8JKJb-jat1wwNNv6URGg4lM0G1--mJjI">
+
+            <label class="sw-label" for="email">Email</label>
+            <div class="sw-field-wrap">
+                <svg class="sw-field-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M4 6H20V18H4V6Z" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M4 7L12 13L20 7" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                <input id="email" name="email" type="email" class="sw-input" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+
+            <label class="sw-label" for="password">Password</label>
+            <div class="sw-field-wrap">
+                <svg class="sw-field-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M7 11V8C7 5.24 9.24 3 12 3C14.76 3 17 5.24 17 8V11" stroke="currentColor" stroke-width="1.8"/>
+                    <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                <input id="password" name="password" type="password" class="sw-input" placeholder="Enter your password" autocomplete="current-password" required>
+            </div>
+
+            <button class="sw-btn" type="submit">Sign In</button>
+        </form>
+
+        <p class="sw-footnote">Don't have an account? <a href="/register">Register</a></p>
+    </div>
+</section>
+</main>
+
+<footer class="sky-footer mt-5">
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <h5 class="footer-title">About</h5>
+                <p class="footer-text mb-0">FlyNova.com delivers world-class booking, seat selection, and check-in across global routes.</p>
+            </div>
+            <div class="col-md-4">
+                <h5 class="footer-title">Quick Links</h5>
+                <ul class="list-unstyled footer-links mb-0">
+                    
+                    
+                    
+                    
+                    <li><a href="/login">Login</a></li>
+                    <li><a href="/register">Register</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5 class="footer-title">Contact</h5>
+                <ul class="list-unstyled footer-text mb-0">
+                    <li><i class="bi bi-telephone me-2"></i>+1 800 FLY NOVA</li>
+                    <li><i class="bi bi-envelope me-2"></i>support@flynova.com</li>
+                    <li><i class="bi bi-globe2 me-2"></i>24/7 Global Desk</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
